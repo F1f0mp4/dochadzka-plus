@@ -63,12 +63,28 @@ To try it with three students: sign in as the teacher in the browser and start a
 `student01…03` in three simulators, or in Expo web in three browser profiles, and join with the code.
 `pnpm db:smoke` runs the same flow in SQL (`supabase/tests/quiz_flow.sql`).
 
+## Student app and notifications (Phase 4)
+
+The student app has these tabs:
+- **Domov** (S2): streak, live quiz banner, next lesson with countdown, rest of today, semester ring.
+- **Dochádzka** (S6): progress per subject against the minimum, how many lessons are still needed, recent lessons and a calendar.
+- **Profil** (S8): points, badges, streak history, notifications, real-name and language settings.
+
+**Rozvrh** (S7) opens from Domov.
+
+Streaks, points and badges are kept by database triggers on `attendance` and `quiz_results`, so teacher overrides are reflected automatically.
+
+Notifications:
+- **10 min before class:** local reminders scheduled on the phone from the timetable. They need no server and work in Expo Go.
+- **Quiz started / attendance below the minimum:** database triggers queue these in `push_outbox`. The web server sends them through the Expo push service right after the teacher starts or confirms a quiz. This needs `SUPABASE_SECRET_KEY` in `apps/web/.env.local`, a development or EAS build, and an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`, created by `eas init`). Expo Go on Android cannot receive remote pushes. Without these, the app works and messages stay queued.
+- **Retries:** `GET /api/push/dispatch` with `Authorization: Bearer $CRON_SECRET` sends anything left in the queue. It can run on a schedule.
+
 ## Commands
 
 | Command         | Does                                                                     |
 | --------------- | ------------------------------------------------------------------------ |
 | `pnpm check`    | typecheck + lint + unit tests for every package                          |
-| `pnpm db:smoke` | migrations + seed + RLS and quiz-flow checks on a throwaway local Postgres |
+| `pnpm db:smoke` | migrations + seed + RLS, quiz-flow and student-app checks on a throwaway local Postgres |
 | `pnpm db:types` | regenerate Supabase client types from the linked project                 |
 | `pnpm format`   | Prettier                                                                 |
 

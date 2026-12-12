@@ -94,7 +94,13 @@ RLS rules: students see only their own answers, attendance and gamification; tea
 - Live quiz (`20261212020000_live_quiz.sql`): `quiz_sessions` also stores the frozen `question_ids`, `current_index`, `question_deadline`, pause state, `show_podium`, `results_ready`. Students act only through RPCs: `join_quiz`, `student_quiz_state`, `submit_answer`. Teachers act through `open_quiz_session`, `control_quiz_session`, `teacher_session_state`. Timing is tick-on-read (no worker): any state read advances past deadlines.
 - Extra Phase 3 tables: `quiz_results` (per-student score/points/rank, written by the teacher's server action with `packages/shared/results`), `device_flags` (same device, two accounts), `join_attempts` (code-guessing rate limit).
 - Teacher screens poll `teacher_session_state` every 1 s; the student app uses Realtime on `quiz_sessions` plus 2 s polling.
-- RLS is covered by `supabase/tests/rls.sql` and the 3-student live flow by `supabase/tests/quiz_flow.sql` (`pnpm db:smoke`).
+- Phase 4 (`20261212030000_student_app.sql`):
+  - Gamification is maintained by triggers. Streak and badges are recomputed from the attendance history on every change, so overrides count. Points are a running sum of `quiz_results.points`. Badges are never revoked.
+  - `profiles.notifications_enabled` is user-editable.
+  - Students can read the profile of the teachers of their own lessons.
+  - New tables: `push_tokens` (own rows only) and `push_outbox` (server only, filled by triggers on session start/confirm, sent by `apps/web/src/server/push.ts` with the secret key).
+  - The "10 min before class" reminder is a local notification on the phone, not a server push.
+- RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql` and Phase 4 by `supabase/tests/student_app.sql` (`pnpm db:smoke`).
 
 ---
 
