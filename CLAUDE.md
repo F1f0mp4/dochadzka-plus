@@ -251,8 +251,14 @@ Decided (2026-12-12):
 3. **Supabase cloud** (free tier). Migrations pushed via Supabase CLI; keys in `.env.local`, never committed.
 4. **Brand: Dochádzka+** — kept in a single i18n key so it can be renamed.
 
-Still open — ask before deciding:
-5. Which STT provider (must handle Slovak well)? Needed by Phase 5.
+5. **Speech-to-text: Whisper `whisper-large-v3` on Groq by default**, behind a pluggable interface (`apps/web/src/server/stt`, `STT_PROVIDER=groq|gemini|mock`).
+   - Why Groq: reliable timestamps per segment (used as `source_ref` "mm:ss") and a word-for-word transcript.
+   - Gemini audio transcription is kept as an option so its Slovak quality can be compared on a real lecture.
+   - Gemini's free quota may use submitted content to improve Google's products, so use it only with a paid key for real lectures.
+   - Long recordings are recorded in parts that stay under the 25 MB Groq limit.
+   - Check each free tier's current limits and data-use terms before relying on it.
+
+No open questions right now — ask before deciding anything not covered above.
 
 ## 13. How to work
 - Start in plan mode; propose folder structure, schema migration and Phase 1 tasks; wait for OK.
