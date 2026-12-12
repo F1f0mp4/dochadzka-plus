@@ -104,7 +104,7 @@ RLS rules: students see only their own answers, attendance and gamification; tea
   - A recording is stored as parts, one `lesson_materials` row of kind `audio` per ~3-minute part. `extracted_text` = `{offsetSec, durationSec, chunks}`.
   - `delete_after` is forced to upload + 7 days by a trigger; only the server can change it.
   - The daily job `/api/cron/delete-audio` (secret key) removes the file, sets `storage_path = null` and `audio_deleted_at`, and keeps the transcript.
-- Teacher waitlist (`20261213000000_teacher_waitlist.sql`): a web sign-in without the teacher role lands on `/waitlist` and joins `teacher_requests` (RPC `request_teacher_access`). Ticking `approved` (dashboard only) makes the account a teacher; unticking makes it a student again.
+- Teacher waitlist (`20261212230357_teacher_waitlist.sql`): a web sign-in without the teacher role lands on `/waitlist` and joins `teacher_requests` (RPC `request_teacher_access`). Ticking `approved` (dashboard only) makes the account a teacher; unticking makes it a student again.
 - RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql`, Phase 4 by `supabase/tests/student_app.sql`, Phase 5 by `supabase/tests/voice.sql` and the waitlist by `supabase/tests/waitlist.sql` (`pnpm db:smoke`).
 
 ---
