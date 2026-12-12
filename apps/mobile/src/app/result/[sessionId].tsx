@@ -11,8 +11,8 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { useTranslations } from 'use-intl';
+import { Ring } from '@/components/Ring';
 import { Button, Card, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { loadResult, type QuizResult } from '@/lib/quiz';
@@ -65,7 +65,9 @@ export default function ResultScreen() {
       </Text>
 
       <View style={styles.ringWrap}>
-        <ScoreRing pct={result.scorePct} />
+        <Ring pct={result.scorePct} label={`${result.scorePct} %`}>
+          <Text style={styles.ringText}>{result.scorePct} %</Text>
+        </Ring>
         <Text style={type.bodyStrong}>
           {t('correct', { correct: result.correct, total: result.total })}
         </Text>
@@ -167,41 +169,6 @@ export default function ResultScreen() {
 
       <Button label={t('home')} onPress={() => router.replace('/')} />
     </Screen>
-  );
-}
-
-function ScoreRing({ pct }: { pct: number }) {
-  const size = 160;
-  const stroke = 14;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  return (
-    <View style={{ width: size, height: size }} accessible accessibilityLabel={`${pct} %`}>
-      <Svg width={size} height={size}>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={colors.track}
-          strokeWidth={stroke}
-          fill="none"
-        />
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={colors.primary}
-          strokeWidth={stroke}
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={`${(c * pct) / 100} ${c}`}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </Svg>
-      <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={styles.ringText}>{pct} %</Text>
-      </View>
-    </View>
   );
 }
 

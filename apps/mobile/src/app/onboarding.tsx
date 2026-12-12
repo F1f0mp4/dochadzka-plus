@@ -1,35 +1,82 @@
 import { onboardingSchema } from '@dochadzka/shared/schemas';
+import { Bell } from 'lucide-react-native';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { Button, Card, Field, Notice, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { type } from '@/theme';
+import { registerPushToken, requestNotifications } from '@/lib/notifications';
+import { colors, type } from '@/theme';
 
-/** S1 first login: nickname (shown on the projector) and optional ISIC. Push permission comes in Phase 4. */
+/**
+ * S1 first login: nickname (shown on the projector), optional ISIC, then notification permission
+ * ("Dáme ti vedieť, keď začne kvíz"). The profile is saved after the last step, because a saved
+ * nickname switches the app to the tabs.
+ */
 export default function OnboardingScreen() {
   const t = useTranslations();
   const { profile, refreshProfile } = useAuth();
+  const [step, setStep] = useState<'profile' | 'notifications'>('profile');
   const [nickname, setNickname] = useState('');
   const [isic, setIsic] = useState(profile?.isic_number ?? '');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  async function save() {
+  function next() {
+    const parsed = onboardingSchema.safeParse({ nickname, isic_number: isic });
+    if (!parsed.success) {
+      setError(t('common.error'));
+      return;
+    }
+    setError(undefined);
+    setStep('notifications');
+  }
+
+  async function finish(allowNotifications: boolean) {
     const parsed = onboardingSchema.safeParse({ nickname, isic_number: isic });
     if (!parsed.success || !profile) {
+      setStep('profile');
       setError(t('common.error'));
       return;
     }
     setBusy(true);
+    const granted = allowNotifications ? await requestNotifications(t('push.channel')) : false;
     const { error: err } = await supabase
       .from('profiles')
       .update({ nickname: parsed.data.nickname, isic_number: parsed.data.isic_number || null })
       .eq('id', profile.id);
+    if (!err && granted) await registerPushToken(profile.id);
     setBusy(false);
-    if (err) setError(t('common.error'));
-    else await refreshProfile();
+    if (err) {
+      setStep('profile');
+      setError(t('common.error'));
+    } else await refreshProfile();
+  }
+
+  if (step === 'notifications') {
+    return (
+      <Screen>
+        <Text style={type.h1} accessibilityRole="header">
+          {t('onboarding.notificationsTitle')}
+        </Text>
+        <Card>
+          <Bell color={colors.primary} size={32} />
+          <Text style={type.body}>{t('onboarding.notificationsBody')}</Text>
+          <Button
+            label={t('onboarding.notificationsAllow')}
+            onPress={() => void finish(true)}
+            loading={busy}
+          />
+          <Button
+            label={t('onboarding.notificationsLater')}
+            variant="secondary"
+            onPress={() => void finish(false)}
+            disabled={busy}
+          />
+        </Card>
+      </Screen>
+    );
   }
 
   return (
@@ -53,12 +100,7 @@ export default function OnboardingScreen() {
           onChangeText={setIsic}
           autoCapitalize="characters"
         />
-        <Button
-          label={t('common.continue')}
-          onPress={() => void save()}
-          loading={busy}
-          disabled={nickname.trim().length < 2}
-        />
+        <Button label={t('common.continue')} onPress={next} disabled={nickname.trim().length < 2} />
       </Card>
       <Notice>{t('privacy.projectorNames')}</Notice>
     </Screen>

@@ -43,6 +43,12 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5"
+        }
       ]
     ],
     "experiments": {

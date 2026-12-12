@@ -141,3 +141,88 @@ const styles = StyleSheet.create({
   },
   notice: { borderRadius: radii.button, padding: 14 },
 });
+
+const STATUS_STYLE = {
+  present: { bg: colors.successSoft, fg: colors.success },
+  absent: { bg: colors.dangerSoft, fg: colors.danger },
+  excused: { bg: colors.bg, fg: colors.textSecondary },
+} as const;
+
+/** Prítomnosť / Absencia / Ospravedlnené pill. */
+export function StatusChip({
+  status,
+  label,
+}: {
+  status: keyof typeof STATUS_STYLE;
+  label: string;
+}) {
+  const s = STATUS_STYLE[status];
+  return (
+    <View
+      style={{
+        backgroundColor: s.bg,
+        borderRadius: radii.pill,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+      }}
+    >
+      <Text style={{ fontFamily: fontFamily.bodySemibold, fontSize: 12, color: s.fg }}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Two-option segmented control with radio semantics. */
+export function Segmented<K extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { key: K; label: string }[];
+  value: K;
+  onChange: (k: K) => void;
+}) {
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      style={{
+        flexDirection: 'row',
+        backgroundColor: colors.track,
+        borderRadius: radii.button,
+        padding: 4,
+        gap: 4,
+      }}
+    >
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <Pressable
+            key={o.key}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: active }}
+            onPress={() => onChange(o.key)}
+            style={{
+              flex: 1,
+              minHeight: sizes.touchMin - 4,
+              borderRadius: radii.button - 4,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: active ? colors.surface : 'transparent',
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: fontFamily.bodySemibold,
+                fontSize: 15,
+                color: active ? colors.text : colors.textSecondary,
+              }}
+            >
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
