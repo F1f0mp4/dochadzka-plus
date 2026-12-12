@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Výsledky kvízu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4F46E5}a:hover{color:#3730A3}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #F6F7FB; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border-right: 1px solid #ECEEF3; padding: 28px 20px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; padding: 0 12px 20px">Dochádzka<span style="color: #4F46E5">+</span></span>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Dnes</a>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; background: #EEF0FF; color: #3730A3">Hodiny</a>
+    <a href="TeacherResults.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Dochádzka</a>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Nastavenia</a>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1160px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #5B6070">Prednáška 7 – Informované prehľadávanie · kvíz skončil 10:24</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">Výsledky</h1>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="ProjectorTop3.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #D5D9E3; background: #FFFFFF; color: #12131A; font-size: 15px; font-weight: 600; text-decoration: none">Zobraziť top 3 na projektore</a>
+        <button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; color: #12131A">Exportovať CSV</button>
+        <button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: #4F46E5; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF">Potvrdiť dochádzku</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #5B6070">Dnes prítomní</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700">27 <span style="font-size: 18px; color: #5B6070">/ 31</span></span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #5B6070">Priemerné skóre</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700">58%</span>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #5B6070">Najťažšia otázka</span>
+        <span style="font-size: 16px; font-weight: 600; line-height: 1.35">Q2 · Prípustná heuristika <span style="color: #B42318">(31 % správne)</span></span>
+      </div>
+    </div>
+
+    <section style="background: #FFFFFF; border-radius: 16px; padding: 8px 0; overflow-x: auto">
+      <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px">
+        <thead>
+          <tr style="text-align: left; color: #5B6070; font-size: 13px">
+            <th style="padding: 14px 24px; font-weight: 600">#</th>
+            <th style="padding: 14px 12px; font-weight: 600">Študent</th>
+            <th style="padding: 14px 12px; font-weight: 600">Skóre</th>
+            <th style="padding: 14px 12px; font-weight: 600">Čas</th>
+            <th style="padding: 14px 12px; font-weight: 600">Stav</th>
+            <th style="padding: 14px 24px; font-weight: 600">Zmena</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-top: 1px solid #ECEEF3">
+            <td style="padding: 14px 24px; font-weight: 700; color: #8A4B00">1</td>
+            <td style="padding: 14px 12px; font-weight: 600">Lucia Horváthová</td>
+            <td style="padding: 14px 12px">88%</td>
+            <td style="padding: 14px 12px; color: #5B6070">2:41</td>
+            <td style="padding: 14px 12px"><span style="font-size: 13px; font-weight: 600; color: #14532D; background: #DCFCE7; padding: 4px 10px; border-radius: 999px">Prítomnosť</span></td>
+            <td style="padding: 14px 24px"><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Zmeniť</button></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEEF3">
+            <td style="padding: 14px 24px; font-weight: 700; color: #5B6070">2</td>
+            <td style="padding: 14px 12px; font-weight: 600">Martin Novák</td>
+            <td style="padding: 14px 12px">75%</td>
+            <td style="padding: 14px 12px; color: #5B6070">2:58</td>
+            <td style="padding: 14px 12px"><span style="font-size: 13px; font-weight: 600; color: #14532D; background: #DCFCE7; padding: 4px 10px; border-radius: 999px">Prítomnosť</span></td>
+            <td style="padding: 14px 24px"><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Zmeniť</button></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEEF3">
+            <td style="padding: 14px 24px; font-weight: 700; color: #5B6070">3</td>
+            <td style="padding: 14px 12px; font-weight: 600">Tomáš Baláž</td>
+            <td style="padding: 14px 12px">75%</td>
+            <td style="padding: 14px 12px; color: #5B6070">3:12</td>
+            <td style="padding: 14px 12px"><span style="font-size: 13px; font-weight: 600; color: #14532D; background: #DCFCE7; padding: 4px 10px; border-radius: 999px">Prítomnosť</span></td>
+            <td style="padding: 14px 24px"><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Zmeniť</button></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEEF3">
+            <td style="padding: 14px 24px; font-weight: 700; color: #5B6070">29</td>
+            <td style="padding: 14px 12px; font-weight: 600">Peter Kollár</td>
+            <td style="padding: 14px 12px">25%</td>
+            <td style="padding: 14px 12px; color: #5B6070">1:05</td>
+            <td style="padding: 14px 12px"><span style="font-size: 13px; font-weight: 600; color: #912018; background: #FEE4E2; padding: 4px 10px; border-radius: 999px">Absencia</span></td>
+            <td style="padding: 14px 24px"><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Zmeniť</button></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEEF3">
+            <td style="padding: 14px 24px; font-weight: 700; color: #5B6070">—</td>
+            <td style="padding: 14px 12px; font-weight: 600">Zuzana Mihalíková</td>
+            <td style="padding: 14px 12px; color: #5B6070">Nepripojila sa</td>
+            <td style="padding: 14px 12px; color: #5B6070">—</td>
+            <td style="padding: 14px 12px"><span style="font-size: 13px; font-weight: 600; color: #3730A3; background: #EEF0FF; padding: 4px 10px; border-radius: 999px">Ospravedlnené</span></td>
+            <td style="padding: 14px 24px"><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Zmeniť</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

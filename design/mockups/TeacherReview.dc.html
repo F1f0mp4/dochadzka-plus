@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Kontrola otázok</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4F46E5}a:hover{color:#3730A3}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #F6F7FB; font-family: Inter, system-ui, sans-serif; color: #12131A; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border-right: 1px solid #ECEEF3; padding: 28px 20px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box">
+    <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; padding: 0 12px 20px">Dochádzka<span style="color: #4F46E5">+</span></span>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Dnes</a>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; background: #EEF0FF; color: #3730A3">Hodiny</a>
+    <a href="TeacherResults.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Dochádzka</a>
+    <a href="TeacherPrepare.dc.html" style="padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; color: #12131A">Nastavenia</a>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1160px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #5B6070">Prednáška 7 – Informované prehľadávanie</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">Kontrola otázok</h1>
+        <span style="font-size: 15px; color: #5B6070">8 otázok · cca 4 min · zo 24 snímok a 47 min nahrávky</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; color: #12131A">+ Pridať vlastnú otázku</button>
+        <a href="TeacherResults.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #4F46E5; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Schváliť a spustiť kvíz</a>
+      </div>
+    </div>
+
+    <article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; border: 2px solid #A5B4FC">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          <span style="font-size: 13px; font-weight: 700; color: #3730A3">Q1</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F6F7FB; color: #5B6070">Snímka 12</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #DCFCE7; color: #14532D">Ľahká</span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Upraviť</button>
+          <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Vytvoriť znova</button>
+          <button type="button" aria-label="Odstrániť otázku" style="min-height: 36px; width: 36px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; color: #B42318; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 18px; font-weight: 600">Ktorý algoritmus prehľadávania zaručene nájde najkratšiu cestu v neváženom grafe?</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px">
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">A · Prehľadávanie do hĺbky</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #DCFCE7; font-size: 15px; font-weight: 600; color: #14532D">B · Prehľadávanie do šírky ✓</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">C · Pažravé prehľadávanie (best-first)</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">D · Horolezecký algoritmus</span>
+      </div>
+    </article>
+
+    <article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          <span style="font-size: 13px; font-weight: 700; color: #3730A3">Q2</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FEE4E2; color: #912018"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>Nahrávka 34:10</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #FFF4DB; color: #8A4B00">Stredná</span>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Upraviť</button>
+          <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; color: #12131A">Vytvoriť znova</button>
+          <button type="button" aria-label="Odstrániť otázku" style="min-height: 36px; width: 36px; border-radius: 8px; border: 1px solid #D5D9E3; background: #FFFFFF; color: #B42318; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 18px; font-weight: 600">Kedy je heuristika prípustná?</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px">
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">A · Je vždy presná</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #DCFCE7; font-size: 15px; font-weight: 600; color: #14532D">B · Nikdy nenadhodnocuje cenu ✓</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">C · Počíta sa v konštantnom čase</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">D · Ignoruje cenu cesty</span>
+      </div>
+    </article>
+
+    <article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <span style="font-size: 13px; font-weight: 700; color: #3730A3">Q3</span>
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #F6F7FB; color: #5B6070">Snímka 15</span>
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #EEF0FF; color: #3730A3">Pravda / nepravda</span>
+      </div>
+      <p style="margin: 0; font-size: 18px; font-weight: 600">A* s prípustnou heuristikou vždy vráti optimálne riešenie.</p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span style="padding: 10px 14px; border-radius: 10px; background: #DCFCE7; font-size: 15px; font-weight: 600; color: #14532D">Pravda ✓</span>
+        <span style="padding: 10px 14px; border-radius: 10px; background: #F6F7FB; font-size: 15px">Nepravda</span>
+      </div>
+    </article>
+
+    <span style="font-size: 14px; color: #5B6070; text-align: center">Ďalších 5 otázok nižšie</span>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
