@@ -39,7 +39,11 @@ export function LoginForm({
       email,
       options: { emailRedirectTo: redirect.toString() },
     });
-    setState(error ? { kind: 'error', message: t('common.error') } : { kind: 'sent', email });
+    if (error) {
+      setState({ kind: 'error', message: t('auth.requestFailed', { message: error.message }) });
+      return;
+    }
+    setState({ kind: 'sent', email });
   }
 
   async function devSignIn(e: FormEvent<HTMLFormElement>) {
@@ -51,7 +55,7 @@ export function LoginForm({
       password: String(form.get('devPassword') ?? ''),
     });
     if (error) {
-      setState({ kind: 'error', message: t('common.error') });
+      setState({ kind: 'error', message: t('auth.requestFailed', { message: error.message }) });
       return;
     }
     router.replace(next);
