@@ -19,10 +19,10 @@ Needs Node ≥ 22, the [Supabase CLI](https://supabase.com/docs/guides/cli), and
 2. `supabase login && supabase link --project-ref <your-project-ref>`
 3. `pnpm db:seed` — applies `supabase/migrations` and loads `supabase/seed.sql` (**dev projects only**).
 4. In the Supabase dashboard → Authentication → URL Configuration, add the redirect URLs
-   `http://localhost:3000/auth/callback`, `dochadzka://auth/callback` and `exp://**`.
+   `http://localhost:3000/auth/callback**`, `dochadzka://auth/callback` and `exp://**`.
 5. `cp apps/web/.env.example apps/web/.env.local` and `cp apps/mobile/.env.example apps/mobile/.env`,
    then fill in the project URL and publishable key (Dashboard → Settings → API).
-   For the seeded accounts also set `…_ENABLE_DEV_LOGIN=true`. Question generation starts in offline
+   Question generation starts in offline
    mock mode (`AI_PROVIDER=mock`). For real questions set `AI_PROVIDER=gemini` and `GEMINI_API_KEY`
    (free key from Google AI Studio), or `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY` (server only).
 6. `pnpm dev:web` → http://localhost:3000 (teacher app at `/app`).
@@ -30,33 +30,39 @@ Needs Node ≥ 22, the [Supabase CLI](https://supabase.com/docs/guides/cli), and
 
 **Seeded accounts** (password in [supabase/seed.sql](supabase/seed.sql)): teacher `ucitel@dochadzka.test`,
 students `student01…30@student.dochadzka.test`. Because the seed password is public, never seed a
-production project, and switch dev login off there.
+production project.
 
-## Login setup (magic link email)
+## Sign-in
 
-Sign-in is by magic link: the web app calls Supabase `signInWithOtp` with `emailRedirectTo` pointing at
-`/auth/callback` on the app origin. The email itself is sent by Supabase Auth.
+Both apps offer **Heslo** (email + password, sign in or create an account) and **Kód e-mailom**
+(a 6-digit code typed into the app). Neither depends on an email link opening in the right browser.
 
-The default Supabase SMTP is limited (about 2 emails per hour, only to pre-authorized addresses), so
-for real use enable custom SMTP in the Supabase dashboard → Authentication → Email → SMTP Settings:
+Supabase dashboard settings (Authentication):
+- **Sign In / Providers → Email:** turn **Confirm email** off to create accounts with a password
+  without any email (simplest for development and a pilot). With it on, new accounts must click
+  a confirmation link first.
+- **Emails → Magic Link** template: include the code, and use a link that works on any device:
+  ```html
+  <p>Tvoj prihlasovací kód: <strong>{{ .Token }}</strong></p>
+  <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Prihlásiť sa</a></p>
+  ```
+- **URL Configuration:** Site URL `http://localhost:3000` (your Vercel URL in production) and the
+  redirect URLs from step 4. A link that still lands on `/?code=…` is forwarded to `/auth/callback`.
+- **Redirect URLs:** Supabase matches them exactly, including the query. The web app sends
+  `<origin>/auth/callback?next=%2Fapp`, so allow `http://localhost:3000/auth/callback**` (and the
+  same with your Vercel domain). Set the Site URL to the production domain; it is the fallback for
+  links whose redirect is not allowed, and such links are forwarded to `/auth/callback` anyway.
+- **Sending email:** Supabase's built-in sender sends about 2 emails per hour and only to your
+  project's team members. For codes to anyone (e.g. `@student.tuke.sk`), use custom SMTP
+  (Authentication → Email → SMTP Settings) with Resend: host `smtp.resend.com`, port `465`, username
+  `resend`, password = your Resend API key, sender on a domain **verified in Resend**. Without a
+  verified domain Resend only delivers to the Resend account's own address. Password sign-in needs
+  no email.
+- **Cloud project:** apply the migrations and seed (`supabase db push` or `pnpm db:seed`), otherwise
+  the seeded accounts do not exist.
 
-| Field    | Value                                        |
-| -------- | -------------------------------------------- |
-| Host     | `smtp.resend.com`                           |
-| Port     | `465`                                       |
-| Username | `resend`                                    |
-| Password | your Resend API key                         |
-| Sender   | an address on a domain verified in Resend  |
-
-Then add the exact redirect URL to Authentication → URL Configuration → Redirect URLs. The web app
-sends `emailRedirectTo = <origin>/auth/callback?next=%2Fapp` (when logging in from `/login`), and
-Supabase matches it exactly — without the `?next=%2Fapp` part the link falls back to the Site URL,
-so clicking it lands on the website root instead of `/auth/callback?code=…`. Add, for example
-`https://<your-vercel-domain>/auth/callback?next=%2Fapp`. Also set the Site URL to the production
-domain; it is the fallback for emails whose redirect is not allow-listed.
-
-Also apply the migrations and seed to the linked cloud project (`supabase db push` or `pnpm db:seed`);
-without them the seeded accounts do not exist.
+New accounts are students. To make an account a teacher, run in the SQL editor:
+`update public.profiles set role = 'teacher' where email = 'you@example.com';`
 
 ## Lesson preparation (Phase 2)
 

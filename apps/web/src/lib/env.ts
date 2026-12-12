@@ -15,6 +15,3 @@ export function requireSupabaseEnv(): { url: string; key: string } {
   }
   return env;
 }
-
-/** Password sign-in for seeded dev accounts. Never enable in production. */
-export const devLoginEnabled = process.env.NEXT_PUBLIC_ENABLE_DEV_LOGIN === 'true';
