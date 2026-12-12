@@ -33,7 +33,7 @@ export default function LoginScreen() {
       options: { emailRedirectTo: Linking.createURL('auth/callback') },
     });
     setBusy(false);
-    if (err) setError(t('common.error'));
+    if (err) setError(t('auth.requestFailed', { message: err.message }));
     else setSentTo(value);
   }
 
@@ -44,7 +44,7 @@ export default function LoginScreen() {
       password,
     });
     setBusy(false);
-    if (err) setError(t('common.error'));
+    if (err) setError(t('auth.requestFailed', { message: err.message }));
   }
 
   return (
