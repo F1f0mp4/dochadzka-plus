@@ -93,10 +93,34 @@ select pg_temp.check((select overridden_by = auth.uid() and overridden_at is not
 select pg_temp.check((select count(*) from public.attendance_log
                       where lesson_id = md5('lesson-1-3')::uuid and changed_by = auth.uid()) = 1, 'override written to audit log');
 
+do $$ begin
+  update public.questions set text = 'Zmenená otázka' where id = md5('q1')::uuid;
+  raise exception 'RLS CHECK FAILED: question edited during live quiz';
+exception when raise_exception then raise notice 'ok  questions locked during live quiz';
+end $$;
+
+insert into public.ai_usage (lesson_id, model, input_tokens, output_tokens) values (md5('lesson-0-0')::uuid, 'test', 10, 20);
+select pg_temp.check((select count(*) from public.ai_usage) = 1, 'teacher logs AI usage for own lesson');
+
+update public.lessons set quiz_settings = quiz_settings || '{"question_count": 10}' where id = md5('lesson-1-3')::uuid;
+select pg_temp.check((select (quiz_settings->>'question_count')::int from public.lessons where id = md5('lesson-1-3')::uuid) = 10,
+                     'teacher edits quiz settings');
+do $$ begin
+  update public.lessons set teacher_id = md5('student01')::uuid where id = md5('lesson-1-3')::uuid;
+  raise exception 'RLS CHECK FAILED: teacher reassigned a lesson';
+exception when insufficient_privilege then raise notice 'ok  teacher cannot reassign lessons';
+end $$;
+
 -- ─── student during running session (has not joined)
 select pg_temp.act_as('student01@student.dochadzka.test');
 select pg_temp.check((select count(*) from public.quiz_sessions where status = 'running') = 1, 'student sees running session status');
 select pg_temp.check((select count(*) from public.questions) = 0, 'student who did not join sees no questions');
+select pg_temp.check((select count(*) from public.ai_usage) = 0, 'student cannot read AI usage');
+do $$ begin
+  insert into public.ai_usage (lesson_id, model) values (md5('lesson-0-0')::uuid, 'x');
+  raise exception 'RLS CHECK FAILED: student logged AI usage';
+exception when insufficient_privilege then raise notice 'ok  student cannot log AI usage';
+end $$;
 
 -- ─── anon: may submit a pilot request, nothing else
 reset role;
