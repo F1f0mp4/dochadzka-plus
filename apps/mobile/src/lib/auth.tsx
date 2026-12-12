@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import type { Profile } from '@dochadzka/shared';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { cancelLessonReminders, unregisterPushToken } from './notifications';
 import { supabase, supabaseConfigured } from './supabase';
 
 interface AuthState {
@@ -13,7 +14,8 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-const PROFILE_COLUMNS = 'id, email, full_name, role, isic_number, nickname, locale, show_real_name';
+const PROFILE_COLUMNS =
+  'id, email, full_name, role, isic_number, nickname, locale, show_real_name, notifications_enabled';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(supabaseConfigured);
@@ -59,6 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     refreshProfile: () => loadProfile(session),
     signOut: async () => {
+      // While still signed in: forget this device's push token and the scheduled reminders.
+      await Promise.all([unregisterPushToken(), cancelLessonReminders()]).catch(() => undefined);
       await supabase.auth.signOut();
     },
   };

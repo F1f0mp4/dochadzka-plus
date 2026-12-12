@@ -6,12 +6,15 @@ import {
 } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider } from '@/lib/i18n';
+import { registerPushToken, routeForNotification } from '@/lib/notifications';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -44,6 +47,29 @@ function RootNavigator({ ready }: { ready: boolean }) {
     if (done) void SplashScreen.hideAsync();
   }, [done]);
 
+  // Keep this device's push token registered while signed in with notifications on.
+  const pushUser =
+    session && profile?.role === 'student' && profile.notifications_enabled ? profile.id : null;
+  useEffect(() => {
+    if (pushUser) void registerPushToken(pushUser);
+  }, [pushUser]);
+
+  // Tapping a notification opens the matching screen (quiz started → Kvíz, below minimum → Dochádzka).
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const open = (data: Record<string, unknown> | undefined) => {
+      const route = routeForNotification(data);
+      if (route) router.navigate(route);
+    };
+    void Notifications.getLastNotificationResponseAsync().then(
+      (r) => r && open(r.notification.request.content.data),
+    );
+    const sub = Notifications.addNotificationResponseReceivedListener((r) =>
+      open(r.notification.request.content.data),
+    );
+    return () => sub.remove();
+  }, []);
+
   if (!done) return null;
 
   const isStudent = Boolean(session && profile?.role === 'student');
@@ -59,6 +85,7 @@ function RootNavigator({ ready }: { ready: boolean }) {
           options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }}
         />
         <Stack.Screen name="result/[sessionId]" />
+        <Stack.Screen name="timetable" />
       </Stack.Protected>
       <Stack.Protected guard={isStudent && !onboarded}>
         <Stack.Screen name="onboarding" />
