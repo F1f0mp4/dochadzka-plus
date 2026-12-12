@@ -61,8 +61,12 @@ Supabase dashboard settings (Authentication):
 - **Cloud project:** apply the migrations and seed (`supabase db push` or `pnpm db:seed`), otherwise
   the seeded accounts do not exist.
 
-New accounts are students. To make an account a teacher, run in the SQL editor:
-`update public.profiles set role = 'teacher' where email = 'you@example.com';`
+**Teacher waitlist.** New accounts are students. Anyone who signs in to the web app without the
+teacher role sees a waiting screen (with the contact email from `apps/web/src/lib/contact.ts`) and
+is added to the `teacher_requests` table. To approve someone, open Supabase → Table Editor →
+`teacher_requests` and tick **approved**: the account becomes a teacher (they press *Skontrolovať
+znova*). Unticking it makes the account a student again. Students who only use the mobile app
+never appear there.
 
 ## Lesson preparation (Phase 2)
 
