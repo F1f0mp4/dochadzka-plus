@@ -50,6 +50,7 @@ export interface Profile {
   nickname: string | null;
   locale: Locale;
   show_real_name: boolean;
+  notifications_enabled: boolean;
 }
 
 export interface Subject {
