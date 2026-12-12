@@ -32,7 +32,8 @@ insert into public.question_keys values (md5('q1')::uuid, 0);
 
 -- ─── student
 select pg_temp.act_as('student01@student.dochadzka.test');
-select pg_temp.check((select count(*) from public.profiles) = 1, 'student sees only own profile');
+select pg_temp.check((select count(*) from public.profiles where role = 'student') = 1, 'student sees only own student profile');
+select pg_temp.check((select count(*) from public.profiles where role <> 'student') = 1, 'student sees only own teacher besides');
 select pg_temp.check((select count(*) from public.attendance where user_id <> auth.uid()) = 0, 'student sees only own attendance');
 select pg_temp.check((select count(*) from public.lessons) > 0, 'student sees lessons of own groups');
 select pg_temp.check((select count(*) from public.questions) = 0, 'student cannot see questions before quiz');

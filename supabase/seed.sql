@@ -145,11 +145,10 @@ cross join lateral (select abs(hashtext(l.id::text || gm.user_id::text)::bigint)
 where l.ends_at < now()
 on conflict do nothing;
 
--- Streaks / points roughly consistent with the history above.
+-- Streaks and badges are computed by triggers from the attendance above. Points normally come from
+-- quiz_results; give the history a rough equivalent so the demo shows realistic totals.
 update public.gamification g
-set points_total   = s.present_count * 620,
-    streak_current = s.present_count,
-    streak_best    = s.present_count
+set points_total = s.present_count * 620
 from (
   select user_id, count(*) filter (where status = 'present') as present_count
   from public.attendance group by user_id

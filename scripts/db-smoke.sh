@@ -31,3 +31,7 @@ echo "→ quiz flow"
 psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/quiz_flow.sql" 2>&1 \
   | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|answer_sql|check|submit_answer|control_quiz_session|open_quiz_session)? *$|^-+$|^ *\(.*rows?\)$'
 echo "Quiz flow passed."
+echo "→ student app"
+psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/student_app.sql" 2>&1 \
+  | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|check|uid)? *$|^-+$|^ *\(.*rows?\)$|^ *[0-9]+ *$'
+echo "Student app checks passed."
