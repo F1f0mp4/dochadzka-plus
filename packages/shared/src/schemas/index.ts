@@ -69,3 +69,61 @@ export const onboardingSchema = z.object({
 });
 
 export const universityEmailSchema = z.email();
+
+/** Quiz settings edited on a lesson in T3 (CLAUDE.md §6.1). Stored in lessons.quiz_settings. */
+export const lessonQuizSettingsSchema = quizSettingsSchema.extend({
+  reminder_minutes: z.int().min(0).max(60),
+  question_types: z.array(z.enum(QUESTION_TYPES)).min(1),
+});
+
+export type LessonQuizSettings = z.infer<typeof lessonQuizSettingsSchema>;
+
+export const DEFAULT_LESSON_QUIZ_SETTINGS: LessonQuizSettings = {
+  question_count: 8,
+  seconds_per_question: 30,
+  pass_threshold: 0.3,
+  reminder_minutes: 10,
+  question_types: ['single', 'true_false'],
+};
+
+/** A question as the teacher edits or adds it in T4. */
+export const questionDraftSchema = z
+  .object({
+    type: z.enum(QUESTION_TYPES),
+    text: z.string().trim().min(5).max(500),
+    options: z.array(z.string().trim().min(1).max(200)).min(2).max(4),
+    correct_index: z.int().min(0).max(3),
+    difficulty: z.enum(DIFFICULTIES),
+  })
+  .refine((q) => (q.type === 'true_false' ? q.options.length === 2 : q.options.length === 4), {
+    message: 'single needs 4 options, true_false needs 2',
+    path: ['options'],
+  })
+  .refine((q) => q.correct_index < q.options.length, {
+    message: 'correct_index out of range',
+    path: ['correct_index'],
+  })
+  .refine((q) => new Set(q.options.map((o) => o.toLowerCase())).size === q.options.length, {
+    message: 'options must be distinct',
+    path: ['options'],
+  });
+
+export type QuestionDraft = z.infer<typeof questionDraftSchema>;
+
+/** Text extracted from one slide/page or one transcript segment. `ref` = slide number or "mm:ss". */
+export const materialChunkSchema = z.object({
+  ref: z.string().min(1).max(20),
+  text: z.string(),
+});
+
+export type MaterialChunk = z.infer<typeof materialChunkSchema>;
+
+/** lesson_materials.extracted_text for kind = 'slides'. */
+export const extractedSlidesSchema = z.object({
+  fileName: z.string(),
+  sizeBytes: z.int().nonnegative(),
+  format: z.enum(['pdf', 'pptx']),
+  slides: z.array(materialChunkSchema),
+});
+
+export type ExtractedSlides = z.infer<typeof extractedSlidesSchema>;
