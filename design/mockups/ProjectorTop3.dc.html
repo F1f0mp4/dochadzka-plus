@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Projektor top 3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A5B4FC}a:hover{color:#C7D2FE}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #1E1B4B; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; padding: 48px 80px 0; gap: 8px; overflow: hidden">
+  <span style="font-size: 20px; font-weight: 600; color: #C7D2FE">Základy UI · Prednáška 7</span>
+  <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700">Top 3 dnešnej hodiny</h1>
+  <span style="font-size: 20px; color: #C7D2FE">27 z 31 študentov získalo dochádzku</span>
+
+  <div style="display: flex; align-items: flex-end; justify-content: center; gap: 24px; margin-top: auto; width: 100%">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; width: 300px">
+      <div style="width: 96px; height: 96px; border-radius: 50%; background: #C7D2FE; color: #1E1B4B; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700">MN</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <span style="font-size: 26px; font-weight: 700">Martin N.</span>
+        <span style="font-size: 18px; color: #C7D2FE">75% · 620 b.</span>
+      </div>
+      <div style="width: 100%; height: 190px; border-radius: 16px 16px 0 0; background: #4338CA; display: flex; justify-content: center; padding-top: 18px; box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; font-size: 64px; font-weight: 700; color: #E0E7FF">2</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; width: 320px">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path></svg>
+      <div style="width: 120px; height: 120px; border-radius: 50%; background: #FBBF24; color: #1E1B4B; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700; box-shadow: 0 0 0 8px rgba(251,191,36,0.25)">LH</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <span style="font-size: 30px; font-weight: 700">Lucia H.</span>
+        <span style="font-size: 20px; color: #FCD34D">88% · 760 b.</span>
+      </div>
+      <div style="width: 100%; height: 250px; border-radius: 16px 16px 0 0; background: #FBBF24; display: flex; justify-content: center; padding-top: 18px; box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; font-size: 80px; font-weight: 700; color: #1E1B4B">1</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; width: 300px">
+      <div style="width: 96px; height: 96px; border-radius: 50%; background: #FDBA8C; color: #1E1B4B; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700">TB</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <span style="font-size: 26px; font-weight: 700">Tomáš B.</span>
+        <span style="font-size: 18px; color: #C7D2FE">75% · 580 b.</span>
+      </div>
+      <div style="width: 100%; height: 140px; border-radius: 16px 16px 0 0; background: #3730A3; display: flex; justify-content: center; padding-top: 18px; box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; color: #E0E7FF">3</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
