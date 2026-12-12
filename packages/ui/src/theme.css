@@ -1,0 +1,46 @@
+/*
+ * Dochádzka+ tokens for Tailwind v4. Mirrors src/index.ts (kept in sync by tokens.test.ts).
+ * Usage in an app stylesheet:  @import "tailwindcss"; @import "@dochadzka/ui/theme.css";
+ */
+@theme {
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-border: #eceef3;
+  --color-input-border: #d5d9e3;
+  --color-track: #e4e7f0;
+
+  --color-text: #12131a;
+  --color-text-secondary: #5b6070;
+
+  --color-primary: #4f46e5;
+  --color-primary-hover: #3730a3;
+  --color-primary-soft: #eef0ff;
+  --color-on-primary: #ffffff;
+
+  --color-night: #1e1b4b;
+  --color-on-night: #c7d2fe;
+
+  --color-amber: #fbbf24;
+  --color-on-amber: #1e1b4b;
+  --color-amber-soft: #fff4db;
+  --color-on-amber-soft: #8a4b00;
+
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-bright: #f59e0b;
+  --color-danger: #b42318;
+  --color-danger-soft: #fee4e2;
+
+  --color-answer-a: #f97316;
+  --color-answer-b: #2563eb;
+  --color-answer-c: #0d9488;
+  --color-answer-d: #9333ea;
+
+  --radius-button: 12px;
+  --radius-button-lg: 16px;
+  --radius-card: 16px;
+  --radius-card-lg: 20px;
+
+  --spacing: 4px;
+}
