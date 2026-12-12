@@ -127,3 +127,111 @@ export const extractedSlidesSchema = z.object({
 });
 
 export type ExtractedSlides = z.infer<typeof extractedSlidesSchema>;
+
+// ─── Live quiz RPC payloads (supabase/migrations/20261212020000_live_quiz.sql)
+
+const sessionStatus = z.enum(['lobby', 'running', 'finished', 'confirmed']);
+
+export const sessionSettingsSchema = z.object({
+  question_count: z.number(),
+  seconds_per_question: z.number(),
+  pass_threshold: z.number(),
+  show_real_names: z.boolean().default(false),
+});
+
+/** public.teacher_session_state() — teacher live page (T5) and projector (P1–P3). */
+export const teacherSessionStateSchema = z.object({
+  id: z.string(),
+  lesson_id: z.string(),
+  status: sessionStatus,
+  settings: sessionSettingsSchema,
+  current_index: z.number(),
+  total: z.number(),
+  question_deadline: z.string().nullable(),
+  paused_remaining_ms: z.number().nullable(),
+  show_podium: z.boolean(),
+  results_ready: z.boolean(),
+  server_now: z.string(),
+  code: z.string().nullable(),
+  code_expires_at: z.string(),
+  group_size: z.number(),
+  participants: z.array(
+    z.object({
+      user_id: z.string(),
+      full_name: z.string(),
+      nickname: z.string().nullable(),
+      joined_at: z.string(),
+      answered_current: z.boolean(),
+    }),
+  ),
+  per_question: z.array(
+    z.object({
+      question_id: z.string(),
+      position: z.number(),
+      answered: z.number(),
+      correct: z.number(),
+    }),
+  ),
+  flags: z.number(),
+});
+
+export type TeacherSessionState = z.infer<typeof teacherSessionStateSchema>;
+
+/** public.student_quiz_state() — student phone (S3 waiting room, S4 question). */
+export const studentQuizStateSchema = z.object({
+  id: z.string(),
+  lesson_id: z.string(),
+  status: sessionStatus,
+  current_index: z.number(),
+  total: z.number(),
+  seconds_per_question: z.number(),
+  question_deadline: z.string().nullable(),
+  paused: z.boolean(),
+  results_ready: z.boolean(),
+  server_now: z.string(),
+  answered: z.boolean(),
+  participants: z.number(),
+  question: z
+    .object({
+      id: z.string(),
+      type: z.enum(QUESTION_TYPES),
+      text: z.string(),
+      source: z.enum(QUESTION_SOURCES),
+      source_ref: z.string().nullable(),
+      options: z.array(z.string()),
+    })
+    .nullable(),
+});
+
+export type StudentQuizState = z.infer<typeof studentQuizStateSchema>;
+
+export const JOIN_ERRORS = [
+  'invalid_code',
+  'other_device',
+  'device_in_use',
+  'rate_limited',
+  'invalid_device',
+  'not_signed_in',
+] as const;
+export type JoinError = (typeof JOIN_ERRORS)[number];
+
+/** Milliseconds left until `deadline`, corrected for the difference between server and device clocks. */
+export function remainingMs(
+  deadline: string | null,
+  serverNow: string,
+  receivedAt: number,
+  now: number,
+): number {
+  if (!deadline) return 0;
+  const offset = Date.parse(serverNow) - receivedAt;
+  return Math.max(0, Date.parse(deadline) - (now + offset));
+}
+
+/** Extracts the 6-digit join code from typed text or a scanned QR (dochadzka://join?code=123456). */
+export function parseJoinCode(input: string): string | null {
+  const fromUrl = /[?&]code=(\d{6})(?!\d)/.exec(input)?.[1];
+  if (fromUrl) return fromUrl;
+  if (/[a-z]+:\/\//i.test(input)) return null;
+  const digits = input.replace(/[\s-]/g, '');
+  return /^\d{6}$/.test(digits) ? digits : null;
+}
