@@ -129,7 +129,6 @@ export function RunningScreen({ state, receivedAt, now }: ScreenProps) {
 
 /** P3 — podium: 2 left, 1 centre (highest), 3 right. Rises in unless the user prefers reduced motion. */
 function PodiumScreen({ sessionId, total }: { sessionId: string; total: number }) {
-  const t = useTranslations('teacher.projector');
   const [data, setData] = useState<{ podium: PodiumEntry[]; present: number } | null>(null);
   useEffect(() => {
     let alive = true;

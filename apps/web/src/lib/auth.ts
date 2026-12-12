@@ -12,7 +12,9 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!userId) return null;
   const { data } = await supabase
     .from('profiles')
-    .select('id, email, full_name, role, isic_number, nickname, locale, show_real_name')
+    .select(
+      'id, email, full_name, role, isic_number, nickname, locale, show_real_name, notifications_enabled',
+    )
     .eq('id', userId)
     .single();
   return (data as Profile | null) ?? null;

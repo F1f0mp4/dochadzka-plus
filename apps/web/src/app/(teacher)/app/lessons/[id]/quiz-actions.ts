@@ -1,10 +1,12 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { ATTENDANCE_STATUSES } from '@dochadzka/shared';
 import { requireTeacher } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { dispatchPush } from '@/server/push';
 import { setApproved } from '@/server/questions';
 import {
   finalizeResults,
@@ -48,6 +50,10 @@ export async function controlAction(sessionId: string, action: SessionAction) {
     p_action: action,
   });
   if (error) return { ok: false as const };
+  // Triggers queued "quiz started" / "attendance below minimum" pushes; send them after responding.
+  if (action === 'start' || action === 'confirm') {
+    after(() => dispatchPush().catch((e) => console.error('push dispatch failed', e)));
+  }
   if (action === 'confirm' || action === 'finish') revalidatePath('/app', 'layout');
   return { ok: true as const };
 }
