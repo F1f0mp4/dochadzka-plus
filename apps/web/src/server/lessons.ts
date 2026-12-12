@@ -1,7 +1,11 @@
 import 'server-only';
 import {
   DEFAULT_LESSON_QUIZ_SETTINGS,
+  audioPartSchema,
   extractedSlidesSchema,
+  mergeTranscript,
+  recordedSeconds,
+  type MaterialChunk,
   lessonQuizSettingsSchema,
   type ExtractedSlides,
   type LessonQuizSettings,
@@ -9,6 +13,7 @@ import {
 import { attendancePercent } from '@dochadzka/shared/scoring';
 import type { AttendanceStatus, LessonType } from '@dochadzka/shared';
 import { createClient } from '@/lib/supabase/server';
+import { toPart, type RecordingPart } from './recording';
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -130,6 +135,8 @@ export type LessonDetail = LessonSummary & {
   settings: LessonQuizSettings;
   slides: (ExtractedSlides & { status: string; storagePath: string; materialId: string }) | null;
   slidesStatus: 'none' | 'uploaded' | 'processing' | 'ready' | 'failed';
+  /** Phase 5: recorded parts (oldest first), the merged transcript and where a new part continues. */
+  recording: { parts: RecordingPart[]; transcript: MaterialChunk[]; totalSec: number };
   locked: boolean;
 };
 
@@ -142,7 +149,7 @@ export async function getLessonDetail(
   const { data, error } = await supabase
     .from('lessons')
     .select(
-      `${SUMMARY_SELECT}, teacher_id, quiz_settings, lesson_materials(id, kind, status, storage_path, extracted_text)`,
+      `${SUMMARY_SELECT}, teacher_id, quiz_settings, lesson_materials(id, kind, status, storage_path, extracted_text, audio_deleted_at)`,
     )
     .eq('id', lessonId)
     .maybeSingle()
@@ -154,8 +161,9 @@ export async function getLessonDetail(
           id: string;
           kind: string;
           status: string;
-          storage_path: string;
+          storage_path: string | null;
           extracted_text: unknown;
+          audio_deleted_at: string | null;
         }[];
       },
       { merge: false }
@@ -166,6 +174,13 @@ export async function getLessonDetail(
   const material = data.lesson_materials.find((m) => m.kind === 'slides');
   const parsedSlides = material ? extractedSlidesSchema.safeParse(material.extracted_text) : null;
   const settings = lessonQuizSettingsSchema.safeParse(data.quiz_settings);
+  const parts = data.lesson_materials
+    .filter((m) => m.kind === 'audio')
+    .flatMap((m) => {
+      const text = audioPartSchema.safeParse(m.extracted_text);
+      return text.success ? [toPart(m.id, m.status, text.data, !!m.audio_deleted_at)] : [];
+    })
+    .sort((a, b) => a.offsetSec - b.offsetSec);
 
   return {
     ...toSummary(data),
@@ -175,11 +190,16 @@ export async function getLessonDetail(
         ? {
             ...parsedSlides.data,
             status: material.status,
-            storagePath: material.storage_path,
+            storagePath: material.storage_path ?? '',
             materialId: material.id,
           }
         : null,
     slidesStatus: (material?.status as LessonDetail['slidesStatus']) ?? 'none',
+    recording: {
+      parts,
+      transcript: mergeTranscript(parts.filter((p) => p.status === 'ready')),
+      totalSec: recordedSeconds(parts),
+    },
     locked: data.quiz_sessions.some((s) => s.status === 'lobby' || s.status === 'running'),
   };
 }
