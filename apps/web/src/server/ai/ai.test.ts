@@ -107,3 +107,25 @@ describe('mock generator', () => {
     expect(validateQuestions(questions, input).valid).toHaveLength(4);
   });
 });
+
+describe('MockQuestionGenerator with a recording only', () => {
+  it('creates questions that cite the recording time', async () => {
+    const { questions } = await new MockQuestionGenerator().generate({
+      ...input,
+      slides: [],
+      transcript: [
+        { ref: '0:12', text: 'Dnes preberieme informované prehľadávanie.' },
+        { ref: '3:40', text: 'Heuristika odhaduje cenu do cieľa.' },
+        { ref: '7:05', text: 'A* kombinuje cenu cesty a heuristiku.' },
+        { ref: '9:30', text: 'Prípustná heuristika nikdy nenadhodnotí.' },
+      ],
+      count: 3,
+    });
+    expect(questions).toHaveLength(3);
+    for (const q of questions) {
+      expect(q.source).toBe('recording');
+      expect(q.source_ref).toMatch(/^\d+:\d{2}$/);
+      expect(generatedQuestionSchema.safeParse(q).success).toBe(true);
+    }
+  });
+});

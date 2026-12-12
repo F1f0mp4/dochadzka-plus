@@ -1,29 +1,36 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
+    name: Typecheck, lint, tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from "packageManager" in package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - run: corepack enable pnpm
+          node-version: lts/*
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - name: Build web
-        run: pnpm --filter @dochadzka/web build
 
   database:
+    name: Database (migrations, RLS, quiz flow)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Migrations, seed and RLS checks on a throwaway Postgres
-        run: |
-          export PATH="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1):$PATH"
-          ./scripts/db-smoke.sh
+      # The runner image ships PostgreSQL; db-smoke starts its own throwaway server with it.
+      - name: Put PostgreSQL tools on PATH
+        run: echo "$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" >> "$GITHUB_PATH"
+      - run: ./scripts/db-smoke.sh

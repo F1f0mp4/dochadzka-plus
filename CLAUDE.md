@@ -45,7 +45,7 @@ Three deliverables:
   - `packages/ui` — shared design tokens (colors, type, spacing, radii).
 - **Backend:** Supabase — Postgres, Auth, Storage (slides, audio), **Realtime** (live quiz state, join counter, answers), Row Level Security on every table, Edge Functions or Next.js route handlers for AI jobs.
 - **AI:**
-  - Question generation: Anthropic Claude API via a server-side function. Model name from env var. Output must be strict JSON validated with zod; retry on invalid JSON.
+  - Question generation: Google Gemini by default (free quota; see decision 6), Anthropic Claude as an option (`AI_PROVIDER=gemini|claude|mock`), via a server-side function. Model name from env var. Output must be strict JSON validated with zod; retry on invalid JSON.
   - Speech-to-text: a pluggable STT provider behind an interface (e.g. Whisper-compatible API). Slovak language support is required.
   - Slide text extraction: PDF → text per page; PPTX → text per slide (server-side).
 - **Hosting:** Vercel for `apps/web`, Supabase cloud (or self-hosted) for the backend, EAS for mobile builds.
@@ -100,7 +100,11 @@ RLS rules: students see only their own answers, attendance and gamification; tea
   - Students can read the profile of the teachers of their own lessons.
   - New tables: `push_tokens` (own rows only) and `push_outbox` (server only, filled by triggers on session start/confirm, sent by `apps/web/src/server/push.ts` with the secret key).
   - The "10 min before class" reminder is a local notification on the phone, not a server push.
-- RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql` and Phase 4 by `supabase/tests/student_app.sql` (`pnpm db:smoke`).
+- Phase 5 (`20261212040000_voice.sql`):
+  - A recording is stored as parts, one `lesson_materials` row of kind `audio` per ~3-minute part. `extracted_text` = `{offsetSec, durationSec, chunks}`.
+  - `delete_after` is forced to upload + 7 days by a trigger; only the server can change it.
+  - The daily job `/api/cron/delete-audio` (secret key) removes the file, sets `storage_path = null` and `audio_deleted_at`, and keeps the transcript.
+- RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql`, Phase 4 by `supabase/tests/student_app.sql` and Phase 5 by `supabase/tests/voice.sql` (`pnpm db:smoke`).
 
 ---
 
@@ -257,6 +261,10 @@ Decided (2026-12-12):
    - Gemini's free quota may use submitted content to improve Google's products, so use it only with a paid key for real lectures.
    - Long recordings are recorded in parts that stay under the 25 MB Groq limit.
    - Check each free tier's current limits and data-use terms before relying on it.
+
+6. **Question generation: Gemini by default** (decided 2026-12-12), because its API has a free quota. Claude stays available with `AI_PROVIDER=claude`.
+   - Same prompt, zod validation, source check and retry rules for both providers.
+   - On Gemini's unpaid quota Google may use the submitted slide text and transcript to improve its products. Switch to a paid key or Claude if a faculty objects.
 
 No open questions right now — ask before deciding anything not covered above.
 

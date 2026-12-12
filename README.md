@@ -19,11 +19,12 @@ Needs Node ≥ 22, the [Supabase CLI](https://supabase.com/docs/guides/cli), and
 2. `supabase login && supabase link --project-ref <your-project-ref>`
 3. `pnpm db:seed` — applies `supabase/migrations` and loads `supabase/seed.sql` (**dev projects only**).
 4. In the Supabase dashboard → Authentication → URL Configuration, add the redirect URLs
-   `http://localhost:3000/auth/callback`, `dochadzka://auth/callback` and `exp://**`.
+   `http://localhost:3000/auth/callback**`, `dochadzka://auth/callback` and `exp://**`.
 5. `cp apps/web/.env.example apps/web/.env.local` and `cp apps/mobile/.env.example apps/mobile/.env`,
    then fill in the project URL and publishable key (Dashboard → Settings → API).
    Question generation starts in offline
-   mock mode (`AI_PROVIDER=mock`); to use Claude, clear it and set `ANTHROPIC_API_KEY` (server only).
+   mock mode (`AI_PROVIDER=mock`). For real questions set `AI_PROVIDER=gemini` and `GEMINI_API_KEY`
+   (free key from Google AI Studio), or `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY` (server only).
 6. `pnpm dev:web` → http://localhost:3000 (teacher app at `/app`).
 7. `pnpm dev:mobile` → scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 
@@ -47,9 +48,18 @@ Supabase dashboard settings (Authentication):
   ```
 - **URL Configuration:** Site URL `http://localhost:3000` (your Vercel URL in production) and the
   redirect URLs from step 4. A link that still lands on `/?code=…` is forwarded to `/auth/callback`.
-- **Sending email:** Supabase's built-in sender only delivers to your project's team members, and
-  Resend without a verified domain only delivers to the Resend account's own address. To send codes
-  to anyone (e.g. `@student.tuke.sk`), verify a domain in Resend. Password sign-in needs no email.
+- **Redirect URLs:** Supabase matches them exactly, including the query. The web app sends
+  `<origin>/auth/callback?next=%2Fapp`, so allow `http://localhost:3000/auth/callback**` (and the
+  same with your Vercel domain). Set the Site URL to the production domain; it is the fallback for
+  links whose redirect is not allowed, and such links are forwarded to `/auth/callback` anyway.
+- **Sending email:** Supabase's built-in sender sends about 2 emails per hour and only to your
+  project's team members. For codes to anyone (e.g. `@student.tuke.sk`), use custom SMTP
+  (Authentication → Email → SMTP Settings) with Resend: host `smtp.resend.com`, port `465`, username
+  `resend`, password = your Resend API key, sender on a domain **verified in Resend**. Without a
+  verified domain Resend only delivers to the Resend account's own address. Password sign-in needs
+  no email.
+- **Cloud project:** apply the migrations and seed (`supabase db push` or `pnpm db:seed`), otherwise
+  the seeded accounts do not exist.
 
 New accounts are students. To make an account a teacher, run in the SQL editor:
 `update public.profiles set role = 'teacher' where email = 'you@example.com';`
@@ -59,7 +69,8 @@ New accounts are students. To make an account a teacher, run in the SQL editor:
 Teacher flow: **Dnes / Hodiny → Pripraviť hodinu** (upload PDF/PPTX, quiz settings) → **Vytvoriť otázky** →
 **Kontrola otázok** (edit, regenerate, delete, add own, approve all). Slides go from the browser straight to
 the Storage bucket `slides`; a server action extracts text per slide (`apps/web/src/server/extract`).
-Generation runs on the server only (`apps/web/src/server/ai`): Claude via structured outputs, every
+Generation runs on the server only (`apps/web/src/server/ai`): Gemini by default (JSON schema output)
+or Claude (structured outputs), every
 question re-validated with the shared zod schema and checked against the slides it cites, token usage
 logged to `ai_usage`. Correct answers are stored in `question_keys`, never in `questions`.
 
@@ -102,12 +113,20 @@ Notifications:
 - **Quiz started / attendance below the minimum:** database triggers queue these in `push_outbox`. The web server sends them through the Expo push service right after the teacher starts or confirms a quiz. This needs `SUPABASE_SECRET_KEY` in `apps/web/.env.local`, a development or EAS build, and an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`, created by `eas init`). Expo Go on Android cannot receive remote pushes. Without these, the app works and messages stay queued.
 - **Retries:** `GET /api/push/dispatch` with `Authorization: Bearer $CRON_SECRET` sends anything left in the queue. It can run on a schedule.
 
+## Voice recording (Phase 5)
+
+In T3 the teacher can record their talk in the browser.
+- **Parts:** the recording is split into self-contained 3-minute parts. Each part is uploaded to the private `audio` bucket and transcribed on the server while recording continues.
+- **Provider:** Whisper on Groq by default (`STT_PROVIDER=groq`, `GROQ_API_KEY`). Gemini is an option (`STT_PROVIDER=gemini`, `GEMINI_API_KEY`), and `mock` works offline.
+- **Questions:** the transcript is added to the slide text for question generation. Questions from the recording cite the time, e.g. "Nahrávka 34:10". A lesson can also be prepared from a recording alone.
+- **7-day deletion:** the database sets the audio deadline to 7 days after upload. `GET /api/cron/delete-audio` (daily, `apps/web/vercel.json`, needs `CRON_SECRET` and `SUPABASE_SECRET_KEY`) deletes expired files and keeps the transcript.
+
 ## Commands
 
 | Command         | Does                                                                     |
 | --------------- | ------------------------------------------------------------------------ |
 | `pnpm check`    | typecheck + lint + unit tests for every package                          |
-| `pnpm db:smoke` | migrations + seed + RLS, quiz-flow and student-app checks on a throwaway local Postgres |
+| `pnpm db:smoke` | migrations + seed + RLS, quiz-flow, student-app and voice checks on a throwaway local Postgres |
 | `pnpm db:types` | regenerate Supabase client types from the linked project                 |
 | `pnpm format`   | Prettier                                                                 |
 

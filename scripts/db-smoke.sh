@@ -35,3 +35,7 @@ echo "→ student app"
 psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/student_app.sql" 2>&1 \
   | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|check|uid)? *$|^-+$|^ *\(.*rows?\)$|^ *[0-9]+ *$'
 echo "Student app checks passed."
+echo "→ voice"
+psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/voice.sql" 2>&1 \
+  | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|check|set_config)? *$|^-+$|^ *\(.*rows?\)$|^ *\{.*\} *$'
+echo "Voice checks passed."

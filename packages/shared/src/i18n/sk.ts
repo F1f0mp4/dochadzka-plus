@@ -110,7 +110,7 @@ export const sk = {
       generateAgain: 'Vytvoriť otázky znova',
       generateHint:
         'Neschválené otázky z AI sa nahradia novými. Schválené a vlastné otázky zostanú.',
-      needSlides: 'Najprv nahrajte prezentáciu.',
+      needSlides: 'Najprv nahrajte prezentáciu alebo nahrávku.',
       review: 'Skontrolovať otázky ({count})',
       slides: {
         title: '1 · Prezentácia',
@@ -131,7 +131,34 @@ export const sk = {
       },
       recording: {
         title: '2 · Nahrávka hlasu',
-        soon: 'Nahrávanie hlasu počas hodiny pridáme v ďalšej fáze. Otázky sa zatiaľ tvoria zo snímok.',
+        intro:
+          'Nahrajte výklad počas hodiny. Prepis sa pridá k snímkam a AI z neho tvorí otázky s časom v nahrávke.',
+        start: 'Začať nahrávať',
+        continue: 'Pokračovať v nahrávaní',
+        pause: 'Pozastaviť',
+        resume: 'Pokračovať',
+        stop: 'Zastaviť',
+        recording: 'Nahráva sa',
+        paused: 'Pozastavené',
+        total: 'Nahraté: {time}',
+        level: 'Úroveň hlasu z mikrofónu',
+        transcript: 'Prepis',
+        transcriptEmpty: 'Prvá časť prepisu sa zobrazí asi o 3 minúty po začatí nahrávania.',
+        transcribing: 'Prepisuje sa časť {from}–{to}…',
+        partFailed: 'Časť {from}–{to} sa nepodarilo prepísať.',
+        retry: 'Skúsiť znova',
+        uploadFailed: 'Časť nahrávky sa nepodarilo nahrať. Skontrolujte pripojenie.',
+        notConfigured: 'Prepis reči nie je na serveri nastavený.',
+        rateLimited: 'Služba prepisu je práve preťažená. Skúste to o chvíľu.',
+        micDenied: 'Prehliadač nemá prístup k mikrofónu. Povoľte ho v nastaveniach stránky.',
+        unsupported:
+          'Tento prehliadač nevie nahrávať zvuk. Použite aktuálny Chrome, Edge, Firefox alebo Safari.',
+        delete: 'Vymazať nahrávku',
+        deleteConfirm: 'Naozaj vymazať celú nahrávku aj jej prepis?',
+        audioDeleted: 'Zvuk bol po 7 dňoch vymazaný, prepis zostal.',
+        leaveWarning: 'Nahrávanie stále beží.',
+        privacy:
+          'Zvuk sa použije len na tvorbu otázok a po 7 dňoch sa automaticky vymaže. Upozornite študentov, že sa hodina nahráva.',
       },
       settings: {
         title: '3 · Nastavenia kvízu',
