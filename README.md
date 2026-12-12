@@ -22,14 +22,37 @@ Needs Node ≥ 22, the [Supabase CLI](https://supabase.com/docs/guides/cli), and
    `http://localhost:3000/auth/callback`, `dochadzka://auth/callback` and `exp://**`.
 5. `cp apps/web/.env.example apps/web/.env.local` and `cp apps/mobile/.env.example apps/mobile/.env`,
    then fill in the project URL and publishable key (Dashboard → Settings → API).
-   For the seeded accounts also set `…_ENABLE_DEV_LOGIN=true`. Question generation starts in offline
+   Question generation starts in offline
    mock mode (`AI_PROVIDER=mock`); to use Claude, clear it and set `ANTHROPIC_API_KEY` (server only).
 6. `pnpm dev:web` → http://localhost:3000 (teacher app at `/app`).
 7. `pnpm dev:mobile` → scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 
 **Seeded accounts** (password in [supabase/seed.sql](supabase/seed.sql)): teacher `ucitel@dochadzka.test`,
 students `student01…30@student.dochadzka.test`. Because the seed password is public, never seed a
-production project, and switch dev login off there.
+production project.
+
+## Sign-in
+
+Both apps offer **Heslo** (email + password, sign in or create an account) and **Kód e-mailom**
+(a 6-digit code typed into the app). Neither depends on an email link opening in the right browser.
+
+Supabase dashboard settings (Authentication):
+- **Sign In / Providers → Email:** turn **Confirm email** off to create accounts with a password
+  without any email (simplest for development and a pilot). With it on, new accounts must click
+  a confirmation link first.
+- **Emails → Magic Link** template: include the code, and use a link that works on any device:
+  ```html
+  <p>Tvoj prihlasovací kód: <strong>{{ .Token }}</strong></p>
+  <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Prihlásiť sa</a></p>
+  ```
+- **URL Configuration:** Site URL `http://localhost:3000` (your Vercel URL in production) and the
+  redirect URLs from step 4. A link that still lands on `/?code=…` is forwarded to `/auth/callback`.
+- **Sending email:** Supabase's built-in sender only delivers to your project's team members, and
+  Resend without a verified domain only delivers to the Resend account's own address. To send codes
+  to anyone (e.g. `@student.tuke.sk`), verify a domain in Resend. Password sign-in needs no email.
+
+New accounts are students. To make an account a teacher, run in the SQL editor:
+`update public.profiles set role = 'teacher' where email = 'you@example.com';`
 
 ## Lesson preparation (Phase 2)
 

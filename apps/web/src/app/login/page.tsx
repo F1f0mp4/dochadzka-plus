@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
-import { devLoginEnabled, supabaseEnv } from '@/lib/env';
+import { supabaseEnv } from '@/lib/env';
 import { stubSsoProvider } from '@/lib/sso';
 import { LoginForm } from './LoginForm';
 
@@ -39,11 +39,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
             </p>
           )}
           {supabaseEnv() ? (
-            <LoginForm
-              next={next}
-              devLogin={devLoginEnabled}
-              ssoAvailable={stubSsoProvider.isAvailable()}
-            />
+            <LoginForm next={next} ssoAvailable={stubSsoProvider.isAvailable()} />
           ) : (
             <p
               role="alert"

@@ -6,98 +6,253 @@ import { useState, type FormEvent } from 'react';
 import { btn, input } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
 
-type State =
-  | { kind: 'idle' }
-  | { kind: 'sending' }
-  | { kind: 'sent'; email: string }
-  | { kind: 'error'; message: string };
+type Mode = 'password' | 'code';
+const MIN_PASSWORD = 8;
 
-export function LoginForm({
-  next,
-  devLogin,
-  ssoAvailable,
-}: {
-  next: string;
-  devLogin: boolean;
-  ssoAvailable: boolean;
-}) {
+/**
+ * T1 sign-in. Two ways that work without a link landing in the same browser:
+ * - email + password (sign in or create an account), no email needed when confirmations are off;
+ * - a 6-digit code sent by email, typed here (the email may also contain a link, which still works).
+ */
+export function LoginForm({ next, ssoAvailable }: { next: string; ssoAvailable: boolean }) {
   const t = useTranslations();
   const router = useRouter();
-  const [state, setState] = useState<State>({ kind: 'idle' });
+  const [mode, setMode] = useState<Mode>('password');
+  const [signUp, setSignUp] = useState(false);
+  const [email, setEmail] = useState('');
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  async function sendLink(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get('email') ?? '').trim();
-    if (!universityEmailSchema.safeParse(email).success) {
-      setState({ kind: 'error', message: t('auth.invalidEmail') });
-      return;
-    }
-    setState({ kind: 'sending' });
-    const redirect = new URL('/auth/callback', window.location.origin);
-    redirect.searchParams.set('next', next);
-    const { error } = await createClient().auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: redirect.toString() },
-    });
-    setState(error ? { kind: 'error', message: t('common.error') } : { kind: 'sent', email });
-  }
-
-  async function devSignIn(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    setState({ kind: 'sending' });
-    const { error } = await createClient().auth.signInWithPassword({
-      email: String(form.get('devEmail') ?? ''),
-      password: String(form.get('devPassword') ?? ''),
-    });
-    if (error) {
-      setState({ kind: 'error', message: t('common.error') });
-      return;
-    }
+  const done = () => {
     router.replace(next);
     router.refresh();
+  };
+
+  const validEmail = () => {
+    const value = email.trim();
+    if (!universityEmailSchema.safeParse(value).success) {
+      setError(t('auth.invalidEmail'));
+      return null;
+    }
+    return value;
+  };
+
+  async function submitPassword(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    const value = validEmail();
+    const password = String(new FormData(e.currentTarget).get('password') ?? '');
+    if (!value) return;
+    if (password.length < MIN_PASSWORD) return setError(t('auth.invalidPassword'));
+    setBusy(true);
+    const supabase = createClient();
+    if (signUp) {
+      const redirect = new URL('/auth/callback', window.location.origin);
+      redirect.searchParams.set('next', next);
+      const { data, error: err } = await supabase.auth.signUp({
+        email: value,
+        password,
+        options: { emailRedirectTo: redirect.toString() },
+      });
+      setBusy(false);
+      if (err) return setError(t('auth.requestFailed', { message: err.message }));
+      if (data.session) return done();
+      setSignUp(false);
+      return setNotice(t('auth.confirmEmail', { email: value }));
+    }
+    const { error: err } = await supabase.auth.signInWithPassword({ email: value, password });
+    setBusy(false);
+    if (err) {
+      return setError(
+        err.code === 'invalid_credentials'
+          ? t('auth.wrongCredentials')
+          : t('auth.requestFailed', { message: err.message }),
+      );
+    }
+    done();
   }
 
-  if (state.kind === 'sent') {
-    return (
-      <p
-        role="status"
-        className="mt-6 rounded-button bg-success-soft px-3 py-3 text-sm font-medium text-success"
-      >
-        {t('auth.sent', { email: state.email })}
-      </p>
-    );
+  async function sendCode(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const value = validEmail();
+    if (!value) return;
+    setBusy(true);
+    const redirect = new URL('/auth/callback', window.location.origin);
+    redirect.searchParams.set('next', next);
+    const { error: err } = await createClient().auth.signInWithOtp({
+      email: value,
+      options: { emailRedirectTo: redirect.toString() },
+    });
+    setBusy(false);
+    if (err) return setError(t('auth.requestFailed', { message: err.message }));
+    setCodeSentTo(value);
   }
+
+  async function verifyCode(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const token = String(new FormData(e.currentTarget).get('code') ?? '').replace(/\s/g, '');
+    if (!/^\d{6,10}$/.test(token) || !codeSentTo) return setError(t('auth.invalidCode'));
+    setBusy(true);
+    const { error: err } = await createClient().auth.verifyOtp({
+      email: codeSentTo,
+      token,
+      type: 'email',
+    });
+    setBusy(false);
+    if (err) return setError(t('auth.invalidCode'));
+    done();
+  }
+
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setError(null);
+    setNotice(null);
+    setCodeSentTo(null);
+  };
+
+  const errorBox = error && (
+    <p id="login-error" role="alert" className="text-sm font-medium text-danger">
+      {error}
+    </p>
+  );
+  const describedBy = error ? 'login-error' : undefined;
 
   return (
     <div className="mt-6 space-y-6">
-      <form onSubmit={sendLink} className="space-y-3" noValidate>
-        <label htmlFor="email" className="block text-sm font-semibold">
-          {t('auth.emailLabel')}
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          placeholder={t('auth.emailPlaceholder')}
-          className={input}
-          aria-describedby={state.kind === 'error' ? 'login-error' : undefined}
-        />
-        {state.kind === 'error' && (
-          <p id="login-error" role="alert" className="text-sm font-medium text-danger">
-            {state.message}
-          </p>
-        )}
-        <button
-          type="submit"
-          className={`${btn.primary} w-full`}
-          disabled={state.kind === 'sending'}
+      <div role="radiogroup" className="flex gap-1 rounded-button bg-bg p-1">
+        {(['password', 'code'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={mode === m}
+            onClick={() => switchMode(m)}
+            className={`min-h-10 flex-1 rounded-button text-sm font-semibold ${
+              mode === m ? 'bg-surface text-text shadow-sm' : 'text-text-secondary hover:text-text'
+            }`}
+          >
+            {m === 'password' ? t('auth.modePassword') : t('auth.modeCode')}
+          </button>
+        ))}
+      </div>
+
+      {notice && (
+        <p
+          role="status"
+          className="rounded-button bg-success-soft px-3 py-3 text-sm font-medium text-success"
         >
-          {state.kind === 'sending' ? t('common.loading') : t('auth.submit')}
-        </button>
-      </form>
+          {notice}
+        </p>
+      )}
+
+      {mode === 'password' ? (
+        <form onSubmit={submitPassword} className="space-y-3" noValidate>
+          <label htmlFor="email" className="block text-sm font-semibold">
+            {t('auth.emailLabel')}
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t('auth.emailPlaceholder')}
+            className={input}
+            aria-describedby={describedBy}
+          />
+          <label htmlFor="password" className="block text-sm font-semibold">
+            {t('auth.passwordLabel')}
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete={signUp ? 'new-password' : 'current-password'}
+            required
+            minLength={MIN_PASSWORD}
+            className={input}
+            aria-describedby={signUp ? 'password-hint' : describedBy}
+          />
+          {signUp && (
+            <p id="password-hint" className="text-xs text-text-secondary">
+              {t('auth.passwordHint')}
+            </p>
+          )}
+          {errorBox}
+          <button type="submit" className={`${btn.primary} w-full`} disabled={busy}>
+            {busy ? t('common.loading') : signUp ? t('auth.signUp') : t('auth.signIn')}
+          </button>
+          <button
+            type="button"
+            className={`${btn.ghost} w-full`}
+            onClick={() => {
+              setSignUp((v) => !v);
+              setError(null);
+            }}
+          >
+            {signUp ? t('auth.toSignIn') : t('auth.toSignUp')}
+          </button>
+        </form>
+      ) : codeSentTo ? (
+        <form onSubmit={verifyCode} className="space-y-3" noValidate>
+          <p role="status" className="text-sm text-text-secondary">
+            {t('auth.sent', { email: codeSentTo })}
+          </p>
+          <label htmlFor="code" className="block text-sm font-semibold">
+            {t('auth.codeLabel')}
+          </label>
+          <input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={10}
+            required
+            className={`${input} font-heading text-2xl tracking-[0.4em]`}
+            aria-describedby={describedBy}
+          />
+          {errorBox}
+          <button type="submit" className={`${btn.primary} w-full`} disabled={busy}>
+            {busy ? t('common.loading') : t('auth.verify')}
+          </button>
+          <button
+            type="button"
+            className={`${btn.ghost} w-full`}
+            onClick={() => switchMode('code')}
+          >
+            {t('auth.otherEmail')}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={sendCode} className="space-y-3" noValidate>
+          <label htmlFor="email" className="block text-sm font-semibold">
+            {t('auth.emailLabel')}
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t('auth.emailPlaceholder')}
+            className={input}
+            aria-describedby={describedBy}
+          />
+          {errorBox}
+          <button type="submit" className={`${btn.primary} w-full`} disabled={busy}>
+            {busy ? t('common.loading') : t('auth.submit')}
+          </button>
+        </form>
+      )}
 
       <button
         type="button"
@@ -111,33 +266,6 @@ export function LoginForm({
         <p id="sso-note" className="-mt-4 text-center text-xs text-text-secondary">
           {t('auth.ssoUnavailable')}
         </p>
-      )}
-
-      {devLogin && (
-        <details className="rounded-button border border-dashed border-input-border p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-text-secondary">
-            {t('auth.devLogin')}
-          </summary>
-          <form onSubmit={devSignIn} className="mt-3 space-y-2">
-            <label htmlFor="devEmail" className="block text-sm font-medium">
-              {t('auth.emailLabel')}
-            </label>
-            <input
-              id="devEmail"
-              name="devEmail"
-              type="email"
-              defaultValue="ucitel@dochadzka.test"
-              className={input}
-            />
-            <label htmlFor="devPassword" className="block text-sm font-medium">
-              {t('auth.devPassword')}
-            </label>
-            <input id="devPassword" name="devPassword" type="password" className={input} />
-            <button type="submit" className={`${btn.secondary} w-full`}>
-              {t('auth.devSubmit')}
-            </button>
-          </form>
-        </details>
       )}
     </div>
   );
