@@ -20,10 +20,10 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   return (data as Profile | null) ?? null;
 });
 
-/** Teacher area guard: signed-out → /login, students → /login?error=teacherOnly. */
+/** Teacher area guard: signed-out → /login, everyone else without the teacher role → /waitlist. */
 export async function requireTeacher(): Promise<Profile> {
   const profile = await getProfile();
   if (!profile) redirect('/login');
-  if (profile.role !== 'teacher' && profile.role !== 'admin') redirect('/login?error=teacherOnly');
+  if (profile.role !== 'teacher' && profile.role !== 'admin') redirect('/waitlist');
   return profile;
 }
