@@ -40,12 +40,35 @@ Generation runs on the server only (`apps/web/src/server/ai`): Claude via struct
 question re-validated with the shared zod schema and checked against the slides it cites, token usage
 logged to `ai_usage`. Correct answers are stored in `question_keys`, never in `questions`.
 
+## Live quiz (Phase 3)
+
+**Začať hodinu** (or **Schváliť a spustiť kvíz**) opens a lobby at `/app/lessons/<id>/live` (T5). **Otvoriť
+projektor** opens `/projector/<sessionId>` (P1 QR + code → P2 countdown → P3 top 3). Students join from the
+app's **Kvíz** tab with the 6-digit code or by scanning the QR (`dochadzka://join?code=…`), then answer on
+their phones (S4) and see their result (S5). When the quiz ends, results are scored with `packages/shared`
+and written to `quiz_results` and `attendance`. **Výsledky** (T6) shows the table with overrides, CSV export
+and **Potvrdiť dochádzku**.
+
+All quiz logic that students could abuse runs in Postgres RPCs (`supabase/migrations/…_live_quiz.sql`):
+- The join code rotates every 30 s and is derived from a teacher-only secret.
+- One device per student; a second account on the same device is blocked and flagged to the teacher.
+- Question and option order is shuffled per student.
+- Correctness and timing are computed by the server.
+- Answers can be submitted only for the current question.
+
+Timing is "tick on read": every state read advances the quiz when the deadline passes or everyone has
+answered, so the quiz needs no background worker. Keep the T5 page or the projector open during the quiz.
+
+To try it with three students: sign in as the teacher in the browser and start a quiz. Then sign in as
+`student01…03` in three simulators, or in Expo web in three browser profiles, and join with the code.
+`pnpm db:smoke` runs the same flow in SQL (`supabase/tests/quiz_flow.sql`).
+
 ## Commands
 
 | Command         | Does                                                                     |
 | --------------- | ------------------------------------------------------------------------ |
 | `pnpm check`    | typecheck + lint + unit tests for every package                          |
-| `pnpm db:smoke` | migrations + seed + RLS checks on a throwaway local Postgres (no Docker)  |
+| `pnpm db:smoke` | migrations + seed + RLS and quiz-flow checks on a throwaway local Postgres |
 | `pnpm db:types` | regenerate Supabase client types from the linked project                 |
 | `pnpm format`   | Prettier                                                                 |
 

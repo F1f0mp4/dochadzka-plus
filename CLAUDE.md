@@ -91,7 +91,10 @@ RLS rules: students see only their own answers, attendance and gamification; tea
 - `attendance` overrides stamp `overridden_by/at`; every status change is appended to `attendance_log`.
 - `lessons.quiz_settings` jsonb holds T3 settings (count, seconds, threshold, reminder, question types) until a session copies them; teachers can update only `title` and `quiz_settings` (column grants). Questions are locked by trigger while a session is live. One slides material per lesson (partial unique index).
 - Extra tables: `ai_usage` (token cost per lesson), `pilot_requests` (landing form, anon insert only).
-- RLS is covered by `supabase/tests/rls.sql` (`pnpm db:smoke`).
+- Live quiz (`20261212020000_live_quiz.sql`): `quiz_sessions` also stores the frozen `question_ids`, `current_index`, `question_deadline`, pause state, `show_podium`, `results_ready`. Students act only through RPCs: `join_quiz`, `student_quiz_state`, `submit_answer`. Teachers act through `open_quiz_session`, `control_quiz_session`, `teacher_session_state`. Timing is tick-on-read (no worker): any state read advances past deadlines.
+- Extra Phase 3 tables: `quiz_results` (per-student score/points/rank, written by the teacher's server action with `packages/shared/results`), `device_flags` (same device, two accounts), `join_attempts` (code-guessing rate limit).
+- Teacher screens poll `teacher_session_state` every 1 s; the student app uses Realtime on `quiz_sessions` plus 2 s polling.
+- RLS is covered by `supabase/tests/rls.sql` and the 3-student live flow by `supabase/tests/quiz_flow.sql` (`pnpm db:smoke`).
 
 ---
 
