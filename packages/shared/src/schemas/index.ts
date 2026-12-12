@@ -235,3 +235,34 @@ export function parseJoinCode(input: string): string | null {
   const digits = input.replace(/[\s-]/g, '');
   return /^\d{6}$/.test(digits) ? digits : null;
 }
+
+/** lesson_materials.extracted_text for kind = 'audio': one recorded part and its transcript. */
+export const audioPartSchema = z.object({
+  /** Seconds from the start of the lesson's recording to the start of this part. */
+  offsetSec: z
+    .number()
+    .nonnegative()
+    .max(6 * 3600),
+  durationSec: z
+    .number()
+    .positive()
+    .max(15 * 60),
+  /** ref = "mm:ss" from the start of the recording. */
+  chunks: z.array(materialChunkSchema),
+});
+
+export type AudioPartText = z.infer<typeof audioPartSchema>;
+
+/** The recorder starts a new, self-contained file this often (each part stays far below 25 MB). */
+export const RECORDING_PART_SECONDS = 180;
+export const MAX_AUDIO_PART_BYTES = 25 * 1024 * 1024;
+
+/** All parts' transcripts in recording order, ready for question generation. */
+export function mergeTranscript(parts: AudioPartText[]): MaterialChunk[] {
+  return [...parts].sort((a, b) => a.offsetSec - b.offsetSec).flatMap((p) => p.chunks);
+}
+
+/** Total recorded time: the end of the last part. A new part continues from here. */
+export function recordedSeconds(parts: Pick<AudioPartText, 'offsetSec' | 'durationSec'>[]): number {
+  return parts.reduce((max, p) => Math.max(max, p.offsetSec + p.durationSec), 0);
+}
