@@ -1,90 +1,58 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import type { LessonType } from '@dochadzka/shared';
 import { requireTeacher } from '@/lib/auth';
-import { createClient } from '@/lib/supabase/server';
-import { btn, card, chip } from '@/components/ui';
+import { listLessons, subjectAttendance } from '@/server/lessons';
+import { LessonStatusChip } from '@/components/teacher/LessonStatusChip';
+import { btn, card } from '@/components/ui';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('teacher.today');
   return { title: t('title') };
 }
 
-type LessonRow = {
-  id: string;
-  title: string;
-  type: LessonType;
-  starts_at: string;
-  ends_at: string;
-  room: string;
-  subjects: { name: string; code: string } | null;
-  groups: { name: string } | null;
-  questions: { approved: boolean }[];
-  quiz_sessions: { status: string }[];
-};
-
 const TZ = 'Europe/Bratislava';
 const dayKey = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: TZ });
 
-/** T2 "Dnes" — Phase 1 shows today's lessons from the database; full dashboard comes in Phase 2. */
+/** T2 "Dnes" — today's lessons with preparation status, and average attendance per subject. */
 export default async function TodayPage() {
   const profile = await requireTeacher();
   const t = await getTranslations();
   const format = await getFormatter();
-  const supabase = await createClient();
 
   const now = new Date();
-  const from = new Date(now.getTime() - 36 * 3600_000).toISOString();
-  const to = new Date(now.getTime() + 36 * 3600_000).toISOString();
-  const { data, error } = await supabase
-    .from('lessons')
-    .select(
-      'id, title, type, starts_at, ends_at, room, subjects(name, code), groups(name), questions(approved), quiz_sessions(status)',
-    )
-    .eq('teacher_id', profile.id)
-    .gte('starts_at', from)
-    .lte('starts_at', to)
-    .order('starts_at')
-    .returns<LessonRow[]>();
-
+  const [window, subjects] = await Promise.all([
+    listLessons(profile.id, {
+      from: new Date(now.getTime() - 36 * 3600_000),
+      to: new Date(now.getTime() + 36 * 3600_000),
+    }),
+    subjectAttendance(profile.id),
+  ]);
   const today = dayKey(now);
-  const lessons = (data ?? []).filter((l) => dayKey(new Date(l.starts_at)) === today);
-
-  const statusOf = (l: LessonRow) => {
-    if (l.quiz_sessions.some((s) => s.status === 'finished' || s.status === 'confirmed'))
-      return { label: t('teacher.today.quizDone'), cls: chip.success };
-    if (l.questions.length > 0 && l.questions.every((q) => q.approved))
-      return { label: t('teacher.today.ready'), cls: chip.primary };
-    return { label: t('teacher.today.notReady'), cls: chip.neutral };
-  };
+  const lessons = window.filter((l) => dayKey(new Date(l.starts_at)) === today);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <header className="mb-6">
-        <p className="text-sm text-text-secondary">{format.dateTime(now, { dateStyle: 'full' })}</p>
-        <h1 className="text-3xl font-bold">
-          {t('teacher.today.greeting', { name: profile.full_name })}
-        </h1>
-        <p className="mt-1 text-text-secondary">
-          {t('teacher.today.lessonCount', { count: lessons.length })}
-        </p>
-      </header>
+    <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_300px]">
+      <section aria-labelledby="today-heading">
+        <header className="mb-6">
+          <p className="text-sm text-text-secondary">
+            {format.dateTime(now, { dateStyle: 'full' })}
+          </p>
+          <h1 id="today-heading" className="text-3xl font-bold">
+            {t('teacher.today.greeting', { name: profile.full_name })}
+          </h1>
+          <p className="mt-1 text-text-secondary">
+            {t('teacher.today.lessonCount', { count: lessons.length })}
+          </p>
+        </header>
 
-      {error && (
-        <p role="alert" className="rounded-button bg-danger-soft px-3 py-2 text-sm text-danger">
-          {t('common.error')}
-        </p>
-      )}
-
-      {lessons.length === 0 ? (
-        <p className={`${card} text-text-secondary`}>{t('teacher.today.empty')}</p>
-      ) : (
-        <ul className="space-y-3">
-          {lessons.map((l) => {
-            const status = statusOf(l);
-            return (
+        {lessons.length === 0 ? (
+          <p className={`${card} text-text-secondary`}>{t('teacher.today.empty')}</p>
+        ) : (
+          <ul className="space-y-3">
+            {lessons.map((l) => (
               <li key={l.id} className={`${card} flex flex-col gap-4 sm:flex-row sm:items-center`}>
-                <div className="w-28 shrink-0 font-heading text-lg font-semibold">
+                <div className="w-32 shrink-0 font-heading text-lg font-semibold">
                   {format.dateTime(new Date(l.starts_at), { timeStyle: 'short' })}
                   <span className="text-text-secondary">
                     {' '}
@@ -92,22 +60,17 @@ export default async function TodayPage() {
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{l.subjects?.name}</p>
+                  <p className="font-semibold">{l.subject?.name}</p>
                   <p className="truncate text-sm text-text-secondary">
-                    {t(`lessonType.${l.type}`)} · {l.title} · {l.room} · {l.groups?.name}
+                    {t(`lessonType.${l.type}`)} · {l.title} · {l.room} · {l.group?.name}
                   </p>
                 </div>
-                <span className={status.cls}>{status.label}</span>
+                <LessonStatusChip status={l.status} />
                 <div className="flex gap-2">
-                  {/* Wired up in Phase 2 (T3 preparation) and Phase 3 (T5 live quiz). */}
-                  <button
-                    type="button"
-                    className={btn.secondary}
-                    disabled
-                    title={t('teacher.comingSoon')}
-                  >
+                  <Link href={`/app/lessons/${l.id}/prepare`} className={btn.secondary}>
                     {t('teacher.today.prepare')}
-                  </button>
+                  </Link>
+                  {/* The live quiz (T5) arrives in Phase 3. */}
                   <button
                     type="button"
                     className={btn.primary}
@@ -118,10 +81,45 @@ export default async function TodayPage() {
                   </button>
                 </div>
               </li>
-            );
-          })}
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <aside aria-labelledby="avg-heading" className={`${card} h-fit`}>
+        <h2 id="avg-heading" className="text-lg font-semibold">
+          {t('teacher.today.avgAttendance')}
+        </h2>
+        <p className="mb-4 text-sm text-text-secondary">{t('teacher.today.avgAttendanceHint')}</p>
+        <ul className="space-y-4">
+          {subjects.map((s) => (
+            <li key={s.code}>
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                <span className="font-medium">{s.name}</span>
+                <span className="font-heading font-semibold">
+                  {s.percent === null ? t('teacher.today.noData') : `${s.percent} %`}
+                </span>
+              </div>
+              <div
+                className="h-2 overflow-hidden rounded-full bg-bg"
+                role="progressbar"
+                aria-label={s.name}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={s.percent ?? 0}
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${s.percent ?? 0}%` }}
+                />
+              </div>
+            </li>
+          ))}
         </ul>
-      )}
+        <Link href="/app/lessons" className={`${btn.ghost} mt-4 -ml-3`}>
+          {t('teacher.today.viewAll')}
+        </Link>
+      </aside>
     </div>
   );
 }
