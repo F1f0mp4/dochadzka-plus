@@ -1,0 +1,29 @@
+{
+  "name": "dochadzka-plus",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "pnpm --filter @dochadzka/web dev",
+    "dev:mobile": "pnpm --filter @dochadzka/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run typecheck lint test",
+    "format": "prettier --write .",
+    "db:push": "supabase db push",
+    "db:seed": "supabase db push --include-seed",
+    "db:smoke": "./scripts/db-smoke.sh",
+    "db:reset": "supabase db reset --linked",
+    "db:types": "supabase gen types typescript --linked --schema public > packages/shared/src/db/database.types.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

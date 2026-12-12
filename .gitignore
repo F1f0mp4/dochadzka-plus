@@ -1,0 +1,21 @@
+node_modules/
+.turbo/
+coverage/
+dist/
+*.tsbuildinfo
+.DS_Store
+*.pem
+
+# env — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# editor
+.idea/
+.vscode/*
+!.vscode/extensions.json
