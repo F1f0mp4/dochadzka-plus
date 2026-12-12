@@ -6,7 +6,6 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabaseConfigured = Boolean(url && key);
-export const devLoginEnabled = process.env.EXPO_PUBLIC_ENABLE_DEV_LOGIN === 'true';
 
 /** Single client for the app. PKCE so magic links can be exchanged via the deep-link callback. */
 export const supabase: SupabaseClient = createClient(url ?? 'http://localhost', key ?? 'missing', {
