@@ -53,6 +53,12 @@ function RootNavigator({ ready }: { ready: boolean }) {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={isStudent && onboarded}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="join" />
+        <Stack.Screen
+          name="quiz/[sessionId]"
+          options={{ gestureEnabled: false, contentStyle: { backgroundColor: colors.night } }}
+        />
+        <Stack.Screen name="result/[sessionId]" />
       </Stack.Protected>
       <Stack.Protected guard={isStudent && !onboarded}>
         <Stack.Screen name="onboarding" />
