@@ -23,7 +23,8 @@ Needs Node ≥ 22, the [Supabase CLI](https://supabase.com/docs/guides/cli), and
 5. `cp apps/web/.env.example apps/web/.env.local` and `cp apps/mobile/.env.example apps/mobile/.env`,
    then fill in the project URL and publishable key (Dashboard → Settings → API).
    For the seeded accounts also set `…_ENABLE_DEV_LOGIN=true`. Question generation starts in offline
-   mock mode (`AI_PROVIDER=mock`); to use Claude, clear it and set `ANTHROPIC_API_KEY` (server only).
+   mock mode (`AI_PROVIDER=mock`). For real questions set `AI_PROVIDER=gemini` and `GEMINI_API_KEY`
+   (free key from Google AI Studio), or `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY` (server only).
 6. `pnpm dev:web` → http://localhost:3000 (teacher app at `/app`).
 7. `pnpm dev:mobile` → scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 
@@ -36,7 +37,8 @@ production project, and switch dev login off there.
 Teacher flow: **Dnes / Hodiny → Pripraviť hodinu** (upload PDF/PPTX, quiz settings) → **Vytvoriť otázky** →
 **Kontrola otázok** (edit, regenerate, delete, add own, approve all). Slides go from the browser straight to
 the Storage bucket `slides`; a server action extracts text per slide (`apps/web/src/server/extract`).
-Generation runs on the server only (`apps/web/src/server/ai`): Claude via structured outputs, every
+Generation runs on the server only (`apps/web/src/server/ai`): Gemini by default (JSON schema output)
+or Claude (structured outputs), every
 question re-validated with the shared zod schema and checked against the slides it cites, token usage
 logged to `ai_usage`. Correct answers are stored in `question_keys`, never in `questions`.
 
