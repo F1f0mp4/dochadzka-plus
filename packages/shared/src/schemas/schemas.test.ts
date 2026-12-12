@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { generatedQuestionsSchema, pilotRequestSchema, parseJoinCode, remainingMs } from './index';
+import {
+  audioPartSchema,
+  generatedQuestionsSchema,
+  mergeTranscript,
+  parseJoinCode,
+  pilotRequestSchema,
+  recordedSeconds,
+  remainingMs,
+} from './index';
 
 const valid = {
   type: 'single',
@@ -90,5 +98,27 @@ describe('parseJoinCode', () => {
     expect(parseJoinCode('https://evil.example/123456')).toBeNull();
     expect(parseJoinCode('dochadzka://join?code=1234567')).toBeNull();
     expect(parseJoinCode('abc123')).toBeNull();
+  });
+});
+
+describe('recording transcript', () => {
+  const part = (offsetSec: number, durationSec: number, text: string) => ({
+    offsetSec,
+    durationSec,
+    chunks: [{ ref: `${Math.floor(offsetSec / 60)}:00`, text }],
+  });
+
+  it('merges parts in recording order and continues after the last part', () => {
+    const parts = [part(180, 120, 'druhá'), part(0, 180, 'prvá')];
+    expect(mergeTranscript(parts).map((c) => c.text)).toEqual(['prvá', 'druhá']);
+    expect(recordedSeconds(parts)).toBe(300);
+    expect(recordedSeconds([])).toBe(0);
+  });
+
+  it('validates the stored shape', () => {
+    expect(audioPartSchema.safeParse(part(0, 180, 'x')).success).toBe(true);
+    expect(audioPartSchema.safeParse({ offsetSec: 0, durationSec: 0, chunks: [] }).success).toBe(
+      false,
+    );
   });
 });

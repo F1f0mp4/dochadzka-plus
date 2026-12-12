@@ -81,12 +81,20 @@ Notifications:
 - **Quiz started / attendance below the minimum:** database triggers queue these in `push_outbox`. The web server sends them through the Expo push service right after the teacher starts or confirms a quiz. This needs `SUPABASE_SECRET_KEY` in `apps/web/.env.local`, a development or EAS build, and an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`, created by `eas init`). Expo Go on Android cannot receive remote pushes. Without these, the app works and messages stay queued.
 - **Retries:** `GET /api/push/dispatch` with `Authorization: Bearer $CRON_SECRET` sends anything left in the queue. It can run on a schedule.
 
+## Voice recording (Phase 5)
+
+In T3 the teacher can record their talk in the browser.
+- **Parts:** the recording is split into self-contained 3-minute parts. Each part is uploaded to the private `audio` bucket and transcribed on the server while recording continues.
+- **Provider:** Whisper on Groq by default (`STT_PROVIDER=groq`, `GROQ_API_KEY`). Gemini is an option (`STT_PROVIDER=gemini`, `GEMINI_API_KEY`), and `mock` works offline.
+- **Questions:** the transcript is added to the slide text for question generation. Questions from the recording cite the time, e.g. "Nahrávka 34:10". A lesson can also be prepared from a recording alone.
+- **7-day deletion:** the database sets the audio deadline to 7 days after upload. `GET /api/cron/delete-audio` (daily, `apps/web/vercel.json`, needs `CRON_SECRET` and `SUPABASE_SECRET_KEY`) deletes expired files and keeps the transcript.
+
 ## Commands
 
 | Command         | Does                                                                     |
 | --------------- | ------------------------------------------------------------------------ |
 | `pnpm check`    | typecheck + lint + unit tests for every package                          |
-| `pnpm db:smoke` | migrations + seed + RLS, quiz-flow and student-app checks on a throwaway local Postgres |
+| `pnpm db:smoke` | migrations + seed + RLS, quiz-flow, student-app and voice checks on a throwaway local Postgres |
 | `pnpm db:types` | regenerate Supabase client types from the linked project                 |
 | `pnpm format`   | Prettier                                                                 |
 

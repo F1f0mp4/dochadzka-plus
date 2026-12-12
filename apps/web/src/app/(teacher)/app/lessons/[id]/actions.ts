@@ -6,6 +6,7 @@ import { requireTeacher } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { getLessonDetail, updateQuizSettings } from '@/server/lessons';
 import { processUploadedSlides } from '@/server/materials';
+import { deleteRecording, processAudioPart, retryAudioPart } from '@/server/recording';
 import {
   deleteQuestion,
   generateForLesson,
@@ -38,6 +39,35 @@ export async function processSlidesAction(lessonId: string, storagePath: string,
   const result = await processUploadedSlides({ lessonId, storagePath, fileName });
   refresh(lessonId);
   return result;
+}
+
+/** One recorded part was uploaded to Storage: store it and transcribe it. */
+export async function processAudioPartAction(
+  lessonId: string,
+  part: { storagePath: string; mimeType: string; offsetSec: number; durationSec: number },
+) {
+  const ctx = await guard(lessonId);
+  if (!ctx) return { ok: false as const, error: 'invalid' as const };
+  const result = await processAudioPart({ lessonId, ...part });
+  refresh(lessonId);
+  return result;
+}
+
+export async function retryAudioPartAction(lessonId: string, materialId: string) {
+  const ctx = await guard(lessonId);
+  if (!ctx || !uuid.safeParse(materialId).success)
+    return { ok: false as const, error: 'invalid' as const };
+  const result = await retryAudioPart(lessonId, materialId);
+  refresh(lessonId);
+  return result;
+}
+
+export async function deleteRecordingAction(lessonId: string) {
+  const ctx = await guard(lessonId);
+  if (!ctx || ctx.lesson.locked) return { ok: false as const };
+  const ok = await deleteRecording(lessonId);
+  refresh(lessonId);
+  return { ok };
 }
 
 export async function saveSettingsAction(lessonId: string, settings: unknown) {

@@ -93,7 +93,7 @@ export const en: Messages = {
       generateAgain: 'Create questions again',
       generateHint:
         'Unapproved AI questions will be replaced. Approved and your own questions stay.',
-      needSlides: 'Upload the presentation first.',
+      needSlides: 'Upload the presentation or record the class first.',
       review: 'Review questions ({count})',
       slides: {
         title: '1 · Presentation',
@@ -115,7 +115,35 @@ export const en: Messages = {
       },
       recording: {
         title: '2 · Voice recording',
-        soon: 'Recording during class comes in a later phase. For now questions are created from slides.',
+        intro:
+          'Record your talk during class. The transcript is added to the slides and AI cites the time in the recording.',
+        start: 'Start recording',
+        continue: 'Continue recording',
+        pause: 'Pause',
+        resume: 'Resume',
+        stop: 'Stop',
+        recording: 'Recording',
+        paused: 'Paused',
+        total: 'Recorded: {time}',
+        level: 'Microphone voice level',
+        transcript: 'Transcript',
+        transcriptEmpty:
+          'The first part of the transcript appears about 3 minutes after you start recording.',
+        transcribing: 'Transcribing part {from}–{to}…',
+        partFailed: 'Part {from}–{to} could not be transcribed.',
+        retry: 'Try again',
+        uploadFailed: 'A part of the recording could not be uploaded. Check the connection.',
+        notConfigured: 'Speech-to-text is not configured on the server.',
+        rateLimited: 'The transcription service is busy. Try again in a moment.',
+        micDenied: 'The browser has no access to the microphone. Allow it in the site settings.',
+        unsupported:
+          'This browser cannot record audio. Use a current Chrome, Edge, Firefox or Safari.',
+        delete: 'Delete recording',
+        deleteConfirm: 'Delete the whole recording and its transcript?',
+        audioDeleted: 'The audio was deleted after 7 days; the transcript was kept.',
+        leaveWarning: 'Recording is still running.',
+        privacy:
+          'Audio is used only to create questions and is deleted automatically after 7 days. Tell students the class is being recorded.',
       },
       settings: {
         title: '3 · Quiz settings',
