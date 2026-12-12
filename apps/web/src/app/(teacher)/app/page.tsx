@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireTeacher } from '@/lib/auth';
 import { listLessons, subjectAttendance } from '@/server/lessons';
 import { LessonStatusChip } from '@/components/teacher/LessonStatusChip';
+import { StartQuizButton } from '@/components/teacher/StartQuizButton';
 import { btn, card } from '@/components/ui';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -70,15 +71,21 @@ export default async function TodayPage() {
                   <Link href={`/app/lessons/${l.id}/prepare`} className={btn.secondary}>
                     {t('teacher.today.prepare')}
                   </Link>
-                  {/* The live quiz (T5) arrives in Phase 3. */}
-                  <button
-                    type="button"
-                    className={btn.primary}
-                    disabled
-                    title={t('teacher.comingSoon')}
-                  >
-                    {t('teacher.today.start')}
-                  </button>
+                  {l.status === 'live' ? (
+                    <Link href={`/app/lessons/${l.id}/live`} className={btn.primary}>
+                      {t('teacher.today.live')}
+                    </Link>
+                  ) : l.status === 'quiz_done' ? (
+                    <Link href={`/app/lessons/${l.id}/results`} className={btn.primary}>
+                      {t('teacher.today.results')}
+                    </Link>
+                  ) : (
+                    <StartQuizButton
+                      lessonId={l.id}
+                      label={t('teacher.today.start')}
+                      disabled={l.status !== 'ready'}
+                    />
+                  )}
                 </div>
               </li>
             ))}

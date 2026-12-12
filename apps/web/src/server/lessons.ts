@@ -23,7 +23,7 @@ export type LessonSummary = {
   group: { name: string } | null;
   questionCount: number;
   approvedCount: number;
-  status: 'not_ready' | 'ready' | 'quiz_done';
+  status: 'not_ready' | 'ready' | 'live' | 'quiz_done';
 };
 
 type LessonRow = {
@@ -44,11 +44,13 @@ const SUMMARY_SELECT =
 
 function toSummary(l: LessonRow): LessonSummary {
   const approvedCount = l.questions.filter((q) => q.approved).length;
-  const status = l.quiz_sessions.some((s) => s.status === 'finished' || s.status === 'confirmed')
-    ? 'quiz_done'
-    : l.questions.length > 0 && approvedCount === l.questions.length
-      ? 'ready'
-      : 'not_ready';
+  const status = l.quiz_sessions.some((s) => s.status === 'lobby' || s.status === 'running')
+    ? 'live'
+    : l.quiz_sessions.some((s) => s.status === 'finished' || s.status === 'confirmed')
+      ? 'quiz_done'
+      : l.questions.length > 0 && approvedCount === l.questions.length
+        ? 'ready'
+        : 'not_ready';
   return {
     id: l.id,
     title: l.title,

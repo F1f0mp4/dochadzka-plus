@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import type { QuestionType } from '@dochadzka/shared';
 import type { ReviewQuestion } from '@/server/questions';
 import { btn } from '@/components/ui';
+import { StartQuizButton } from '@/components/teacher/StartQuizButton';
 import { approveAction } from '../actions';
 import { QuestionCard } from './QuestionCard';
 import { QuestionForm } from './QuestionForm';
@@ -25,16 +26,12 @@ export function ReviewList({
   const t = useTranslations('teacher.review');
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
-  const [notice, setNotice] = useState<string | null>(null);
   const approved = questions.filter((q) => q.approved).length;
   const allApproved = questions.length > 0 && approved === questions.length;
 
-  const approveAll = (andStart: boolean) =>
+  const approveAll = () =>
     start(async () => {
-      setNotice(null);
-      const result = await approveAction(lessonId, 'all');
-      // Starting the live quiz (T5) is Phase 3; for now confirm the approval.
-      if (result.ok && andStart) setNotice(t('startNextPhase'));
+      await approveAction(lessonId, 'all');
     });
 
   return (
@@ -55,30 +52,19 @@ export function ReviewList({
         <button
           type="button"
           className={btn.secondary}
-          onClick={() => approveAll(false)}
+          onClick={approveAll}
           disabled={locked || pending || allApproved}
         >
           <CheckCircle2 size={18} aria-hidden="true" />
           {t('approveAll')}
         </button>
-        <button
-          type="button"
-          className={btn.primary}
-          onClick={() => approveAll(true)}
+        <StartQuizButton
+          lessonId={lessonId}
+          label={t('approveAndStart')}
+          approveFirst
           disabled={locked || pending || questions.length === 0}
-        >
-          {t('approveAndStart')}
-        </button>
+        />
       </div>
-
-      {notice && (
-        <p
-          role="status"
-          className="mb-4 rounded-button bg-primary-soft px-4 py-3 text-sm text-primary"
-        >
-          {notice}
-        </p>
-      )}
 
       {adding && (
         <div className="mb-4">
