@@ -89,6 +89,7 @@ RLS rules: students see only their own answers, attendance and gamification; tea
 - Students never insert `answers` or `quiz_participants` directly — Phase 3 adds server RPCs that compute `is_correct`.
 - A session cannot go to `running` while any question is unapproved (DB trigger).
 - `attendance` overrides stamp `overridden_by/at`; every status change is appended to `attendance_log`.
+- `lessons.quiz_settings` jsonb holds T3 settings (count, seconds, threshold, reminder, question types) until a session copies them; teachers can update only `title` and `quiz_settings` (column grants). Questions are locked by trigger while a session is live. One slides material per lesson (partial unique index).
 - Extra tables: `ai_usage` (token cost per lesson), `pilot_requests` (landing form, anon insert only).
 - RLS is covered by `supabase/tests/rls.sql` (`pnpm db:smoke`).
 
