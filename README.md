@@ -41,11 +41,10 @@ Supabase dashboard settings (Authentication):
 - **Sign In / Providers → Email:** turn **Confirm email** off to create accounts with a password
   without any email (simplest for development and a pilot). With it on, new accounts must click
   a confirmation link first.
-- **Emails → Magic Link** template: include the code, and use a link that works on any device:
-  ```html
-  <p>Tvoj prihlasovací kód: <strong>{{ .Token }}</strong></p>
-  <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Prihlásiť sa</a></p>
-  ```
+- **Emails → Magic Link:** paste [supabase/templates/magic_link.html](supabase/templates/magic_link.html)
+  (subject `Tvoj prihlasovací kód: {{ .Token }}`). The email then shows the 6-digit code for the
+  **Kód e-mailom** tab and a link that works on any device. If you keep **Confirm email** on, paste
+  [confirmation.html](supabase/templates/confirmation.html) into **Confirm signup** too.
 - **URL Configuration:** Site URL `http://localhost:3000` (your Vercel URL in production) and the
   redirect URLs from step 4. A link that still lands on `/?code=…` is forwarded to `/auth/callback`.
 - **Redirect URLs:** Supabase matches them exactly, including the query. The web app sends
@@ -56,8 +55,11 @@ Supabase dashboard settings (Authentication):
   project's team members. For codes to anyone (e.g. `@student.tuke.sk`), use custom SMTP
   (Authentication → Email → SMTP Settings) with Resend: host `smtp.resend.com`, port `465`, username
   `resend`, password = your Resend API key, sender on a domain **verified in Resend**. Without a
-  verified domain Resend only delivers to the Resend account's own address. Password sign-in needs
-  no email.
+  verified domain Resend only delivers to the Resend account's own address (`onboarding@resend.dev`
+  is that test sender). Free alternatives without a domain: Gmail SMTP with an app password
+  (`smtp.gmail.com`, port `465`, your Gmail address and a 16-character app password; about 500
+  emails a day) or a free Brevo account with a verified single sender. Password sign-in needs no
+  email.
 - **Cloud project:** apply the migrations and seed (`supabase db push` or `pnpm db:seed`), otherwise
   the seeded accounts do not exist.
 
