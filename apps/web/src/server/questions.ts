@@ -7,7 +7,7 @@ import {
 } from '@dochadzka/shared/schemas';
 import { createClient } from '@/lib/supabase/server';
 import { GenerationError, getQuestionGenerator, type GenerationInput } from './ai';
-import { getLessonDetail } from './lessons';
+import { getLessonDetail, type LessonDetail } from './lessons';
 
 export type ReviewQuestion = QuestionDraft & {
   id: string;
@@ -48,6 +48,14 @@ export async function listQuestions(lessonId: string): Promise<ReviewQuestion[]>
   }));
 }
 
+/** Questions can come from the slides, the recording transcript, or both. */
+export function hasMaterial(lesson: Pick<LessonDetail, 'slides' | 'recording'>): boolean {
+  return (
+    !!lesson.slides?.slides.some((s) => s.text.trim()) ||
+    lesson.recording.transcript.some((c) => c.text.trim())
+  );
+}
+
 export type GenerateOutcome =
   | { ok: true; created: number; requested: number }
   | { ok: false; error: GenerationError['code'] | 'not_found' | 'locked' };
@@ -56,8 +64,7 @@ async function loadInput(lessonId: string, teacherId: string) {
   const lesson = await getLessonDetail(lessonId, teacherId);
   if (!lesson) return { error: 'not_found' as const };
   if (lesson.locked) return { error: 'locked' as const };
-  if (!lesson.slides || lesson.slides.slides.every((s) => !s.text.trim()))
-    return { error: 'no_material' as const };
+  if (!hasMaterial(lesson)) return { error: 'no_material' as const };
   return { lesson };
 }
 
@@ -144,8 +151,8 @@ export async function generateForLesson(
   const input: GenerationInput = {
     lessonTitle: lesson.title,
     subjectName: lesson.subject?.name ?? '',
-    slides: lesson.slides!.slides,
-    transcript: [],
+    slides: lesson.slides?.slides ?? [],
+    transcript: lesson.recording.transcript,
     count: requested,
     types: lesson.settings.question_types,
     avoid: kept.map((q) => q.text),
@@ -184,8 +191,8 @@ export async function regenerateQuestion(
     const result = await getQuestionGenerator().generate({
       lessonTitle: lesson.title,
       subjectName: lesson.subject?.name ?? '',
-      slides: lesson.slides!.slides,
-      transcript: [],
+      slides: lesson.slides?.slides ?? [],
+      transcript: lesson.recording.transcript,
       count: 1,
       types: [target.type],
       avoid: existing.map((q) => q.text),
