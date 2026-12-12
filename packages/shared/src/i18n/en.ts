@@ -37,6 +37,7 @@ export const en: Messages = {
     ssoUnavailable: 'University SSO is not available yet.',
     invalidEmail: 'Enter a valid email.',
     callbackError: 'The sign-in link is invalid or has expired.',
+    requestFailed: 'Sign-in request failed: {message}',
     teacherOnly: 'This app is for teachers.',
     studentOnly: 'This app is for students.',
     devLogin: 'Development sign-in',

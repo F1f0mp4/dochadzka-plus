@@ -39,6 +39,7 @@ export const sk = {
     ssoUnavailable: 'Univerzitné SSO zatiaľ nie je dostupné.',
     invalidEmail: 'Zadaj platný e-mail.',
     callbackError: 'Prihlasovací odkaz je neplatný alebo vypršal.',
+    requestFailed: 'Žiadajka sign-in nepodarila sa: {message}',
     teacherOnly: 'Táto aplikácia je určená pre vyučujúcich.',
     studentOnly: 'Táto aplikácia je určená pre študentov.',
     devLogin: 'Vývojové prihlásenie',
