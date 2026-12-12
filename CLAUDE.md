@@ -100,7 +100,11 @@ RLS rules: students see only their own answers, attendance and gamification; tea
   - Students can read the profile of the teachers of their own lessons.
   - New tables: `push_tokens` (own rows only) and `push_outbox` (server only, filled by triggers on session start/confirm, sent by `apps/web/src/server/push.ts` with the secret key).
   - The "10 min before class" reminder is a local notification on the phone, not a server push.
-- RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql` and Phase 4 by `supabase/tests/student_app.sql` (`pnpm db:smoke`).
+- Phase 5 (`20261212040000_voice.sql`):
+  - A recording is stored as parts, one `lesson_materials` row of kind `audio` per ~3-minute part. `extracted_text` = `{offsetSec, durationSec, chunks}`.
+  - `delete_after` is forced to upload + 7 days by a trigger; only the server can change it.
+  - The daily job `/api/cron/delete-audio` (secret key) removes the file, sets `storage_path = null` and `audio_deleted_at`, and keeps the transcript.
+- RLS is covered by `supabase/tests/rls.sql`, the 3-student live flow by `supabase/tests/quiz_flow.sql`, Phase 4 by `supabase/tests/student_app.sql` and Phase 5 by `supabase/tests/voice.sql` (`pnpm db:smoke`).
 
 ---
 
