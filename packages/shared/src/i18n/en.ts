@@ -58,6 +58,14 @@ export const en: Messages = {
     teacherOnly: 'This app is for teachers.',
     studentOnly: 'This app is for students.',
   },
+  waitlist: {
+    title: 'Waiting for approval',
+    body: 'Your account is on the waitlist. An administrator approves teacher access; until then you cannot use the teacher app.',
+    contact: 'If you need access, email us at <mail>{email}</mail>.',
+    signedInAs: 'Signed in as {email}',
+    refresh: 'Check again',
+    student: 'Are you a student? Your attendance and quizzes are in the mobile app.',
+  },
   onboarding: {
     title: 'Welcome to Dochádzka+',
     nicknameLabel: 'Nickname',

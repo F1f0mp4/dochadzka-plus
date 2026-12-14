@@ -60,6 +60,14 @@ export const sk = {
     teacherOnly: 'Táto aplikácia je určená pre vyučujúcich.',
     studentOnly: 'Táto aplikácia je určená pre študentov.',
   },
+  waitlist: {
+    title: 'Čakáš na schválenie',
+    body: 'Tvoj účet je na čakacej listine. Učiteľský prístup schvaľuje administrátor. Kým ho nedostaneš, aplikáciu pre učiteľov nemôžeš používať.',
+    contact: 'Ak potrebuješ prístup, napíš nám na <mail>{email}</mail>.',
+    signedInAs: 'Prihlásený účet: {email}',
+    refresh: 'Skontrolovať znova',
+    student: 'Si študent? Dochádzku a kvízy nájdeš v mobilnej aplikácii.',
+  },
   onboarding: {
     title: 'Vitaj v Dochádzke+',
     nicknameLabel: 'Prezývka',
