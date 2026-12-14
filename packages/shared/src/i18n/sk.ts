@@ -462,6 +462,190 @@ export const sk = {
     reminder: { title: 'O 10 minút: {subject}', body: '{type} · {room}' },
     channel: 'Kvízy a dochádzka',
   },
+  landing: {
+    skip: 'Preskočiť na obsah',
+    nav: {
+      label: 'Hlavná navigácia',
+      how: 'Ako to funguje',
+      benefits: 'Výhody',
+      privacy: 'Súkromie',
+      pricing: 'Cenník',
+      faq: 'Otázky',
+      signIn: 'Prihlásiť sa',
+    },
+    hero: {
+      eyebrow: 'Dochádzka cez krátky kvíz na konci hodiny',
+      title: 'Dochádzka, ktorú si študenti zaslúžia.',
+      subtitle: 'Študent dostane dochádzku za pochopenie hodiny, nie za podpis na papieri.',
+      cta: 'Vyskúšať pilot zadarmo',
+      secondary: 'Ako to funguje',
+      visualLabel:
+        'Ukážka: otázka kvízu na mobile študenta a traja najlepší na projektore v triede',
+      phoneQuestion: 'Otázka 3 / 8',
+      phoneText: 'Ktorá heuristika je prípustná pre A*?',
+      phoneA: 'Manhattanská vzdialenosť',
+      phoneB: 'Náhodné číslo',
+      phoneC: 'Dvojnásobok ceny',
+      phoneD: 'Nula mínus 1',
+      phoneConfirm: 'Potvrdiť odpoveď',
+      podiumTitle: 'Top 3',
+      podiumFirst: 'sova_42',
+      podiumSecond: 'lambda',
+      podiumThird: 'kódovač',
+      podiumPoints: '{points} b.',
+    },
+    problem: {
+      title: 'Prečo podpisy na papieri nestačia',
+      paper: {
+        title: 'Papierové zoznamy',
+        body: 'Hárok koluje po triede, zdržiava výučbu a niekto ho potom musí prepísať do systému.',
+      },
+      proxy: {
+        title: 'Podpis za kamaráta',
+        body: 'Podpis nič nedokazuje. Stačí, aby sa niekto podpísal aj za spolužiaka, ktorý v triede nie je.',
+      },
+      feedback: {
+        title: 'Žiadna spätná väzba',
+        body: 'Z podpisov sa vyučujúci nedozvie, čo študenti z hodiny naozaj pochopili.',
+      },
+    },
+    how: {
+      title: 'Ako to funguje',
+      subtitle: 'Štyri kroky. Väčšinu práce urobí aplikácia sama.',
+      step: 'Krok {n}',
+      upload: {
+        title: 'Nahraj prezentáciu',
+        body: 'Pred hodinou vyučujúci nahrá PDF alebo PPTX. Počas hodiny môže nahrávať aj svoj výklad.',
+      },
+      generate: {
+        title: 'AI vytvorí otázky',
+        body: 'Otázky vzniknú len z obsahu snímok a prepisu, s odkazom na snímku alebo čas v nahrávke. Vyučujúci každú skontroluje a schváli.',
+      },
+      answer: {
+        title: 'Študenti odpovedajú',
+        body: 'Asi 10 minút pred koncom sa spustí kvíz. Študenti sa pripoja kódom alebo QR z projektora a odpovedajú na mobile.',
+      },
+      record: {
+        title: 'Dochádzka sa zapíše sama',
+        body: 'Kto má aspoň 30 % správnych odpovedí, dostane dochádzku. Vyučujúci výsledky potvrdí jedným klikom a môže ich exportovať do CSV.',
+      },
+    },
+    audiences: {
+      title: 'Pre koho je Dochádzka+',
+      teachers: {
+        title: 'Pre učiteľov',
+        a: 'Otázky z vlastných materiálov pripravené za pár minút',
+        b: 'Hneď vidno, ktorú otázku mala trieda najťažšiu',
+        c: 'Výsledok ktoréhokoľvek študenta sa dá zmeniť: prítomnosť, absencia alebo ospravedlnené',
+      },
+      students: {
+        title: 'Pre študentov',
+        a: 'Dochádzka za pochopenie hodiny, nie za podpis',
+        b: 'Skóre, poradie a správne odpovede hneď po kvíze',
+        c: 'Séria, body a odznaky za pravidelnú účasť',
+      },
+      faculty: {
+        title: 'Pre fakultu',
+        a: 'Evidencia dochádzky bez papierov a prepisovania',
+        b: 'Prehľad účasti po predmetoch a skupinách',
+        c: 'Spracovanie údajov podľa GDPR, nahrávky sa po 7 dňoch mažú',
+      },
+    },
+    gamification: {
+      title: 'Motivácia prísť aj na ďalšiu hodinu',
+      subtitle: 'Rýchlosť ovplyvní len poradie, nikdy nie dochádzku.',
+      streak: {
+        title: 'Séria',
+        body: 'Každá ďalšia hodina s dochádzkou predĺži sériu. Ospravedlnená absencia ju nepreruší.',
+      },
+      top3: {
+        title: 'Top 3 na projektore',
+        body: 'Po kvíze sa na projektore ukážu traja najlepší, a to pod prezývkami.',
+      },
+      badges: {
+        title: 'Odznaky',
+        body: 'Za perfektný týždeň, miesto v top 3, 100 % skóre alebo sériu 10 hodín.',
+      },
+    },
+    privacy: {
+      title: 'Súkromie a bezpečnosť',
+      subtitle: 'Navrhnuté s ohľadom na GDPR.',
+      audio: {
+        title: 'Nahrávky sa mažú po 7 dňoch',
+        body: 'Zvuk slúži len na tvorbu otázok. Po 7 dňoch sa súbor automaticky vymaže a zostane iba prepis.',
+      },
+      nicknames: {
+        title: 'Na projektore prezývky',
+        body: 'Skutočné mená sa na projektore ukážu len vtedy, keď to vyučujúci zapne.',
+      },
+      access: {
+        title: 'Každý vidí len to svoje',
+        body: 'Študent vidí iba svoje odpovede a dochádzku. Vyučujúci vidí len údaje zo svojich hodín.',
+      },
+      cheat: {
+        title: 'Ochrana proti podvádzaniu',
+        body: 'Kód na pripojenie sa mení každých 30 sekúnd, jedno zariadenie patrí jednému študentovi a poradie otázok je pre každého iné.',
+      },
+    },
+    pricing: {
+      title: 'Cenník',
+      pilot: {
+        name: 'Pilot',
+        price: 'Zadarmo na 1 semester',
+        body: 'Vyskúšajte Dochádzku+ na vybraných predmetoch počas jedného semestra.',
+        cta: 'Požiadať o pilot',
+      },
+      license: {
+        name: 'Licencia pre fakultu',
+        price: '[CENA]',
+        body: 'Pre celú fakultu po skončení pilotu.',
+        cta: 'Kontaktovať nás',
+      },
+    },
+    faq: {
+      title: 'Časté otázky',
+      noPhone: {
+        q: 'Čo ak študent nemá mobil?',
+        a: 'Vyučujúci mu vo výsledkoch hodiny zapíše prítomnosť alebo ospravedlnenie ručne. Jedno zariadenie môže v kvíze použiť len jeden študent.',
+      },
+      late: {
+        q: 'Čo ak študent príde neskoro?',
+        a: 'Pripojiť sa môže kedykoľvek, kým kvíz beží. Otázky, ktoré už nestihol, sa počítajú ako nesprávne.',
+      },
+      wrongQuestion: {
+        q: 'Čo ak AI vytvorí zlú otázku?',
+        a: 'Kvíz sa nedá spustiť, kým vyučujúci neschváli všetky otázky. Každú môže upraviť, vytvoriť znova alebo vymazať a pridať aj vlastnú. Výsledok študenta sa dá zmeniť aj po kvíze.',
+      },
+      whoSees: {
+        q: 'Kto vidí skóre študenta?',
+        a: 'Svoje skóre a poradie vidí študent a vyučujúci predmetu. Na projektore sa ukážu len traja najlepší, a to pod prezývkou.',
+      },
+    },
+    contact: {
+      title: 'Požiadať o pilot',
+      subtitle: 'Napíšte nám a ozveme sa s ďalšími krokmi. Pilot na jeden semester je zadarmo.',
+      name: 'Meno a priezvisko',
+      faculty: 'Fakulta a univerzita',
+      email: 'E-mail',
+      message: 'Správa',
+      optional: '(nepovinné)',
+      messagePlaceholder: 'Na ktorých predmetoch by ste chceli Dochádzku+ vyskúšať?',
+      submit: 'Odoslať žiadosť',
+      sending: 'Odosiela sa…',
+      success: 'Ďakujeme! Žiadosť sme prijali a čoskoro sa ozveme.',
+      error: 'Žiadosť sa nepodarilo odoslať. Skúste to znova.',
+      invalidName: 'Zadajte meno (aspoň 2 znaky).',
+      invalidFaculty: 'Zadajte fakultu (aspoň 2 znaky).',
+      invalidEmail: 'Zadajte platný e-mail.',
+      invalidMessage: 'Správa môže mať najviac 2000 znakov.',
+      privacy: 'Údaje z formulára použijeme len na to, aby sme vás kontaktovali ohľadom pilotu.',
+      honeypot: 'Toto pole nechajte prázdne',
+    },
+    footer: {
+      project: 'Školský projekt, Technická univerzita v Košiciach.',
+      app: 'Aplikácia pre učiteľov',
+    },
+  },
   privacy: {
     projectorNames: 'Na projektore sa zobrazujú prezývky, nie mená.',
   },
