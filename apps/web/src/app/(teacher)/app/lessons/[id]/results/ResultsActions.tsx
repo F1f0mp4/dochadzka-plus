@@ -19,6 +19,7 @@ export function ResultsActions({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [podium, setPodium] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
     <div className="flex flex-wrap gap-2">
       <button
@@ -28,6 +29,7 @@ export function ResultsActions({
         onClick={() =>
           start(async () => {
             const r = await controlAction(sessionId, 'podium');
+            setFailed(!r.ok);
             if (r.ok) {
               setPodium(true);
               window.open(`/projector/${sessionId}`, 'dochadzka-projector');
@@ -48,14 +50,18 @@ export function ResultsActions({
         disabled={pending || confirmed}
         onClick={() =>
           start(async () => {
-            await controlAction(sessionId, 'confirm');
-            router.refresh();
+            const r = await controlAction(sessionId, 'confirm');
+            setFailed(!r.ok);
+            if (r.ok) router.refresh();
           })
         }
       >
         <Check size={18} aria-hidden="true" />
         {confirmed ? t('confirmed') : t('confirm')}
       </button>
+      <p role="alert" className={failed ? 'basis-full text-sm font-medium text-danger' : 'sr-only'}>
+        {failed ? t('actionFailed') : ''}
+      </p>
     </div>
   );
 }
