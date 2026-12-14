@@ -1,39 +1,31 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   Award,
   Building2,
-  Check,
-  ChevronDown,
-  ClipboardList,
+  CircleCheck,
   FileText,
   Flame,
   GraduationCap,
   Lock,
-  MessageCircleQuestion,
+  Menu,
   Mic,
+  Plus,
   Presentation,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Trophy,
-  UserX,
   VenetianMask,
-  CircleCheck,
-  type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
-import { LocaleSwitcher } from '@/components/LocaleSwitcher';
-import { HeroVisual } from '@/components/marketing/HeroVisual';
-import { btn, card } from '@/components/ui';
+import type { CSSProperties, ReactNode } from 'react';
+import { HeroDemo } from '@/components/marketing/HeroDemo';
+import { LandingLocaleToggle } from '@/components/marketing/LandingLocaleToggle';
+import { ProblemBento } from '@/components/marketing/ProblemBento';
+import { Reveal } from '@/components/marketing/Reveal';
 import { PilotForm } from './PilotForm';
-
-const PROBLEMS = [
-  { key: 'paper', icon: ClipboardList },
-  { key: 'proxy', icon: UserX },
-  { key: 'feedback', icon: MessageCircleQuestion },
-] as const;
 
 const STEPS = [
   { key: 'upload', icon: FileText },
@@ -46,12 +38,6 @@ const AUDIENCES = [
   { key: 'teachers', icon: Presentation },
   { key: 'students', icon: GraduationCap },
   { key: 'faculty', icon: Building2 },
-] as const;
-
-const GAME = [
-  { key: 'streak', icon: Flame },
-  { key: 'top3', icon: Trophy },
-  { key: 'badges', icon: Award },
 ] as const;
 
 const PRIVACY = [
@@ -71,57 +57,68 @@ const NAV = [
   { href: '#otazky', key: 'faq' },
 ] as const;
 
-function Section({
+const pill = {
+  primary:
+    'group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-paper transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-black active:scale-[0.98]',
+  secondary:
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-hairline-strong px-6 text-[15px] font-medium text-ink transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink hover:bg-surface active:scale-[0.98]',
+};
+
+const enter = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
+
+function SectionHead({
   id,
+  index,
   title,
   subtitle,
-  tone = 'plain',
-  children,
+  dark = false,
 }: {
   id: string;
+  index: string;
   title: string;
-  subtitle?: string;
-  tone?: 'plain' | 'surface' | 'night';
-  children: ReactNode;
+  subtitle?: ReactNode;
+  dark?: boolean;
 }) {
-  const bg = tone === 'surface' ? 'bg-surface' : tone === 'night' ? 'bg-night text-white' : '';
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-20 ${bg}`}>
-      <div className="mx-auto max-w-6xl px-5 py-16 md:px-10 md:py-24">
-        <h2 id={`${id}-title`} className="max-w-3xl text-3xl font-bold md:text-4xl">
+    <Reveal className="grid gap-5 md:grid-cols-12 md:items-end">
+      <div className="md:col-span-7">
+        <p
+          className={`flex items-center gap-3 font-mono text-xs uppercase tracking-wider ${dark ? 'text-paper/55' : 'text-ink-muted'}`}
+        >
+          <span>{index}</span>
+          <span
+            aria-hidden
+            className={`h-px w-10 ${dark ? 'bg-paper/25' : 'bg-hairline-strong'}`}
+          />
+        </p>
+        <h2
+          id={`${id}-title`}
+          className="mt-4 font-display text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.02] font-semibold"
+        >
           {title}
         </h2>
-        {subtitle && (
-          <p
-            className={`mt-3 max-w-2xl text-lg ${tone === 'night' ? 'text-on-night' : 'text-text-secondary'}`}
-          >
-            {subtitle}
-          </p>
-        )}
-        <div className="mt-10">{children}</div>
       </div>
-    </section>
+      {subtitle && (
+        <p
+          className={`text-lg leading-relaxed md:col-span-5 md:pb-1.5 ${dark ? 'text-paper/70' : 'text-ink-muted'}`}
+        >
+          {subtitle}
+        </p>
+      )}
+    </Reveal>
   );
 }
 
-const BADGE_TONES = {
-  primary: 'bg-primary-soft text-primary',
-  amber: 'bg-amber text-on-amber',
-  danger: 'bg-danger-soft text-danger',
-} as const;
-
-function IconBadge({
-  icon: Icon,
-  tone = 'primary',
-}: {
-  icon: LucideIcon;
-  tone?: keyof typeof BADGE_TONES;
-}) {
+function Wordmark({ brand }: { brand: string }) {
+  const plus = brand.endsWith('+');
   return (
-    <span
-      className={`flex size-11 shrink-0 items-center justify-center rounded-button ${BADGE_TONES[tone]}`}
-    >
-      <Icon aria-hidden className="size-5" />
+    <span className="font-display text-xl font-bold tracking-[-0.04em]">
+      {plus ? brand.slice(0, -1) : brand}
+      {plus && (
+        <span className="ml-0.5 inline-flex size-[1.05em] translate-y-[-0.08em] items-center justify-center rounded-[5px] bg-lime align-middle text-[0.8em] leading-none text-ink">
+          +
+        </span>
+      )}
     </span>
   );
 }
@@ -134,21 +131,25 @@ export default async function HomePage() {
     <>
       <a
         href="#obsah"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-button focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:font-medium focus:text-paper"
       >
         {t('skip')}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-10">
-          <Link href="/" className="font-heading text-xl font-bold">
-            {brand}
+      {/* ─── Navbar ─── */}
+      <header className="sticky top-0 z-50 border-b border-hairline bg-paper/80 backdrop-blur-md backdrop-saturate-150">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-10">
+          <Link href="/" aria-label={brand} className="flex min-h-11 items-center">
+            <Wordmark brand={brand} />
           </Link>
           <nav aria-label={t('nav.label')} className="hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-7">
               {NAV.map((n) => (
                 <li key={n.key}>
-                  <a href={n.href} className={btn.ghost}>
+                  <a
+                    href={n.href}
+                    className="relative py-2 text-sm text-ink-muted transition-colors hover:text-ink after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100"
+                  >
                     {t(`nav.${n.key}`)}
                   </a>
                 </li>
@@ -156,206 +157,482 @@ export default async function HomePage() {
             </ul>
           </nav>
           <div className="flex items-center gap-2">
-            <LocaleSwitcher />
-            <Link href="/login" className={`${btn.secondary} whitespace-nowrap`}>
+            <LandingLocaleToggle />
+            <Link
+              href="/login"
+              className="hidden min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium whitespace-nowrap text-paper transition-[transform,background-color] hover:bg-black active:scale-[0.98] sm:inline-flex"
+            >
               {t('nav.signIn')}
             </Link>
+            <details className="group relative lg:hidden">
+              <summary
+                aria-label={t('nav.menu')}
+                className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-hairline-strong [&::-webkit-details-marker]:hidden"
+              >
+                <Menu aria-hidden className="size-5" />
+              </summary>
+              <nav
+                aria-label={t('nav.label')}
+                className="absolute right-0 mt-2 w-60 rounded-2xl border border-hairline-strong bg-surface p-2 shadow-[0_24px_48px_-24px_rgb(17_18_22/0.4)]"
+              >
+                <ul className="grid">
+                  {NAV.map((n) => (
+                    <li key={n.key}>
+                      <a
+                        href={n.href}
+                        className="flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-paper"
+                      >
+                        {t(`nav.${n.key}`)}
+                      </a>
+                    </li>
+                  ))}
+                  <li className="mt-1 border-t border-hairline pt-1 sm:hidden">
+                    <Link
+                      href="/login"
+                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-paper"
+                    >
+                      {t('nav.signIn')}
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+            </details>
           </div>
         </div>
       </header>
 
       <main id="obsah">
-        {/* 1 · Hero */}
-        <section aria-labelledby="hero-title" className="overflow-hidden">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-5 pt-14 pb-16 sm:pb-24 md:px-10 lg:grid-cols-2 lg:pt-20">
+        {/* ─── 1 · Hero ─── */}
+        <section aria-labelledby="hero-title" className="relative overflow-x-clip">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 pt-12 pb-20 md:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-20 lg:pb-28">
             <div>
-              <p className="inline-flex rounded-full bg-amber-soft px-3 py-1 text-sm font-semibold text-on-amber-soft">
-                {t('hero.eyebrow')}
+              <p
+                className="l-enter inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-surface py-1 pr-3.5 pl-2 text-sm"
+                style={enter(0)}
+              >
+                <span
+                  aria-hidden
+                  className="ml-1 size-2 rounded-full bg-lime ring-4 ring-lime/35"
+                />
+                <span className="text-ink-muted">{t('hero.eyebrow')}</span>
               </p>
-              <h1 id="hero-title" className="mt-5 text-4xl font-bold leading-tight md:text-6xl">
-                {t('hero.title')}
+              <h1
+                id="hero-title"
+                className="l-enter mt-7 font-display text-[clamp(2.75rem,6.4vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.05em]"
+                style={enter(80)}
+              >
+                {t.rich('hero.title', {
+                  mark: (chunks) => <span className="l-mark">{chunks}</span>,
+                })}
               </h1>
-              <p className="mt-5 max-w-xl text-lg text-text-secondary md:text-xl">
+              <p
+                className="l-enter mt-7 max-w-[36ch] text-lg leading-relaxed text-ink-muted md:text-xl"
+                style={enter(160)}
+              >
                 {t('hero.subtitle')}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#kontakt" className={`${btn.primary} min-h-12 px-6 text-base`}>
+              <div className="l-enter mt-9 flex flex-wrap gap-3" style={enter(240)}>
+                <a href="#kontakt" className={pill.primary}>
                   {t('hero.cta')}
-                  <ArrowRight aria-hidden className="size-4" />
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
                 </a>
-                <a href="#ako-to-funguje" className={`${btn.secondary} min-h-12 px-6 text-base`}>
+                <a href="#ako-to-funguje" className={pill.secondary}>
                   {t('hero.secondary')}
                 </a>
               </div>
-              {/* The Expo web export served from public/student; not a Next route, so a plain link. */}
-              <a
-                href="/student"
-                className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
+
+              <ul
+                className="l-enter mt-9 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-wider text-ink-muted"
+                style={enter(300)}
               >
-                <Smartphone aria-hidden className="size-5" />
-                {t('hero.studentApp')}
-              </a>
-              <p className="mt-1 max-w-xl text-sm text-text-secondary">
-                {t('hero.studentAppHint')}
-              </p>
+                {(['specQuestions', 'specTime', 'specThreshold'] as const).map((k, i) => (
+                  <li key={k} className="flex items-center gap-5">
+                    {i > 0 && <span aria-hidden className="h-3 w-px bg-hairline-strong" />}
+                    {t(`hero.${k}`)}
+                  </li>
+                ))}
+              </ul>
+
+              {/* Student app (installable web app) */}
+              <div
+                className="l-enter mt-10 flex max-w-md items-start gap-3 border-t border-hairline pt-5"
+                style={enter(360)}
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-hairline-strong bg-surface">
+                  <Smartphone aria-hidden className="size-5" />
+                </span>
+                <div>
+                  {/* The Expo web export served from public/student; not a Next route, so a plain link. */}
+                  <a
+                    href="/student"
+                    className="group inline-flex min-h-6 items-center gap-1 font-medium underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-ink"
+                  >
+                    {t('hero.studentApp')}
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                    {t('hero.studentAppHint')}
+                  </p>
+                </div>
+              </div>
             </div>
-            <HeroVisual />
+
+            <div className="l-enter" style={enter(220)}>
+              <HeroDemo />
+            </div>
           </div>
         </section>
 
-        {/* 2 · Problem */}
-        <Section id="problem" title={t('problem.title')} tone="surface">
-          <ul className="grid gap-5 md:grid-cols-3">
-            {PROBLEMS.map(({ key, icon }) => (
-              <li key={key} className="rounded-card-lg border border-border p-6">
-                <IconBadge icon={icon} tone="danger" />
-                <h3 className="mt-4 text-xl font-bold">{t(`problem.${key}.title`)}</h3>
-                <p className="mt-2 text-text-secondary">{t(`problem.${key}.body`)}</p>
-              </li>
-            ))}
-          </ul>
-        </Section>
+        {/* ─── 2 · Problem (bento) ─── */}
+        <section
+          id="problem"
+          aria-labelledby="problem-title"
+          className="scroll-mt-16 border-t border-hairline"
+        >
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead
+              id="problem"
+              index="01"
+              title={t('problem.title')}
+              subtitle={t('problem.subtitle')}
+            />
+            <div className="mt-12">
+              <ProblemBento />
+            </div>
+          </div>
+        </section>
 
-        {/* 3 · How it works */}
-        <Section id="ako-to-funguje" title={t('how.title')} subtitle={t('how.subtitle')}>
-          <ol className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {STEPS.map(({ key, icon }, i) => (
-              <li key={key} className={card}>
-                <div className="flex items-center justify-between">
-                  <IconBadge icon={icon} />
-                  <span className="text-sm font-semibold text-text-secondary">
+        {/* ─── 3 · How it works ─── */}
+        <section
+          id="ako-to-funguje"
+          aria-labelledby="ako-to-funguje-title"
+          className="scroll-mt-16 border-t border-hairline bg-surface"
+        >
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead
+              id="ako-to-funguje"
+              index="02"
+              title={t('how.title')}
+              subtitle={t('how.subtitle')}
+            />
+            <ol className="mt-14 grid border-t border-ink md:grid-cols-2 xl:grid-cols-4">
+              {STEPS.map(({ key, icon: Icon }, i) => (
+                <Reveal
+                  as="li"
+                  key={key}
+                  delay={i * 80}
+                  className="group border-b border-hairline py-8 md:px-6 md:first:pl-0 md:odd:border-r xl:border-b-0 xl:border-r xl:last:border-r-0"
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="font-display text-6xl leading-none font-semibold tracking-[-0.05em] text-ink/15 tabular-nums transition-colors duration-500 group-hover:text-ink">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-paper transition-colors duration-300 group-hover:bg-lime">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                  </div>
+                  <p className="mt-8 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                     {t('how.step', { n: i + 1 })}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-xl font-bold">{t(`how.${key}.title`)}</h3>
-                <p className="mt-2 text-text-secondary">{t(`how.${key}.body`)}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        {/* 4 · Teachers / students / faculty */}
-        <Section id="vyhody" title={t('audiences.title')} tone="surface">
-          <div className="grid gap-5 md:grid-cols-3">
-            {AUDIENCES.map(({ key, icon }) => (
-              <div key={key} className="rounded-card-lg border border-border p-6">
-                <IconBadge icon={icon} />
-                <h3 className="mt-4 text-xl font-bold">{t(`audiences.${key}.title`)}</h3>
-                <ul className="mt-4 grid gap-3">
-                  {(['a', 'b', 'c'] as const).map((p) => (
-                    <li key={p} className="flex gap-2.5">
-                      <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
-                      <span>{t(`audiences.${key}.${p}`)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-semibold">
+                    {t(`how.${key}.title`)}
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-ink-muted">{t(`how.${key}.body`)}</p>
+                </Reveal>
+              ))}
+            </ol>
           </div>
-        </Section>
+        </section>
 
-        {/* 5 · Gamification */}
-        <Section
+        {/* ─── 4 · Benefits ─── */}
+        <section
+          id="vyhody"
+          aria-labelledby="vyhody-title"
+          className="scroll-mt-16 border-t border-hairline"
+        >
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead id="vyhody" index="03" title={t('audiences.title')} />
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
+              {AUDIENCES.map(({ key, icon: Icon }, i) => (
+                <Reveal
+                  key={key}
+                  delay={i * 90}
+                  className={`flex flex-col rounded-[22px] border p-7 ${
+                    i === 0 ? 'border-ink bg-ink text-paper' : 'border-hairline-strong bg-surface'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-display text-2xl font-semibold">
+                      {t(`audiences.${key}.title`)}
+                    </h3>
+                    <Icon
+                      aria-hidden
+                      className={`size-6 ${i === 0 ? 'text-lime' : 'text-ink-muted'}`}
+                    />
+                  </div>
+                  <ul
+                    className={`mt-8 grid divide-y ${i === 0 ? 'divide-paper/15' : 'divide-hairline'}`}
+                  >
+                    {(['a', 'b', 'c'] as const).map((p) => (
+                      <li key={p} className="flex gap-3 py-3.5 first:pt-0 last:pb-0">
+                        <span
+                          aria-hidden
+                          className={`mt-2 size-1.5 shrink-0 rounded-full ${i === 0 ? 'bg-lime' : 'bg-ink'}`}
+                        />
+                        <span className={`leading-relaxed ${i === 0 ? 'text-paper/85' : ''}`}>
+                          {t(`audiences.${key}.${p}`)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── 5 · Gamification ─── */}
+        <section
           id="gamifikacia"
-          title={t('gamification.title')}
-          subtitle={t('gamification.subtitle')}
-          tone="night"
+          aria-labelledby="gamifikacia-title"
+          className="l-grid-dark scroll-mt-16 bg-ink text-paper"
         >
-          <ul className="grid gap-5 md:grid-cols-3">
-            {GAME.map(({ key, icon }) => (
-              <li key={key} className="rounded-card-lg bg-white/5 p-6 ring-1 ring-white/10">
-                <IconBadge icon={icon} tone="amber" />
-                <h3 className="mt-4 text-xl font-bold">{t(`gamification.${key}.title`)}</h3>
-                <p className="mt-2 text-on-night">{t(`gamification.${key}.body`)}</p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        {/* 6 · Privacy */}
-        <Section id="sukromie" title={t('privacy.title')} subtitle={t('privacy.subtitle')}>
-          <ul className="grid gap-5 md:grid-cols-2">
-            {PRIVACY.map(({ key, icon }) => (
-              <li key={key} className={`${card} flex gap-4`}>
-                <IconBadge icon={icon} />
-                <div>
-                  <h3 className="text-lg font-bold">{t(`privacy.${key}.title`)}</h3>
-                  <p className="mt-1 text-text-secondary">{t(`privacy.${key}.body`)}</p>
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead
+              id="gamifikacia"
+              index="04"
+              dark
+              title={t('gamification.title')}
+              subtitle={t('gamification.subtitle')}
+            />
+            <ul className="mt-14 grid gap-px overflow-hidden rounded-[22px] bg-paper/10 md:grid-cols-3">
+              {/* Streak: a run of filled days */}
+              <Reveal as="li" className="bg-ink p-7">
+                <div aria-hidden className="flex h-20 items-end gap-1.5">
+                  {[1, 1, 1, 0.5, 1, 1, 1, 1].map((v, i) => (
+                    <span
+                      key={i}
+                      className={`h-9 flex-1 rounded-md ${v === 1 ? 'bg-lime' : 'border border-dashed border-paper/40'}`}
+                    />
+                  ))}
+                  <Flame className="ml-1 size-7 shrink-0 text-lime" />
                 </div>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        {/* 7 · Pricing (no invented prices) */}
-        <Section id="cennik" title={t('pricing.title')} tone="surface">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="flex flex-col rounded-card-lg border-2 border-primary p-7">
-              <h3 className="text-xl font-bold">{t('pricing.pilot.name')}</h3>
-              <p className="mt-2 font-heading text-3xl font-bold text-primary">
-                {t('pricing.pilot.price')}
-              </p>
-              <p className="mt-3 flex-1 text-text-secondary">{t('pricing.pilot.body')}</p>
-              <a href="#kontakt" className={`${btn.primary} mt-6 self-start`}>
-                {t('pricing.pilot.cta')}
-              </a>
-            </div>
-            <div className="flex flex-col rounded-card-lg border border-border p-7">
-              <h3 className="text-xl font-bold">{t('pricing.license.name')}</h3>
-              <p className="mt-2 font-heading text-3xl font-bold">{t('pricing.license.price')}</p>
-              <p className="mt-3 flex-1 text-text-secondary">{t('pricing.license.body')}</p>
-              <a href="#kontakt" className={`${btn.secondary} mt-6 self-start`}>
-                {t('pricing.license.cta')}
-              </a>
-            </div>
+                <h3 className="mt-8 font-display text-xl font-semibold">
+                  {t('gamification.streak.title')}
+                </h3>
+                <p className="mt-2 leading-relaxed text-paper/70">
+                  {t('gamification.streak.body')}
+                </p>
+              </Reveal>
+              {/* Top 3: a tiny podium */}
+              <Reveal as="li" delay={90} className="bg-ink p-7">
+                <div aria-hidden className="flex h-20 items-end justify-center gap-1.5">
+                  {[
+                    { h: 'h-12', n: 2 },
+                    { h: 'h-20', n: 1 },
+                    { h: 'h-8', n: 3 },
+                  ].map((s) => (
+                    <span
+                      key={s.n}
+                      className={`flex w-14 justify-center rounded-t-lg pt-1 font-display text-sm font-bold ${s.h} ${
+                        s.n === 1 ? 'bg-lime text-ink' : 'bg-paper/15 text-paper'
+                      }`}
+                    >
+                      {s.n}
+                    </span>
+                  ))}
+                  <Trophy className="ml-2 size-7 shrink-0 self-start text-lime" />
+                </div>
+                <h3 className="mt-8 font-display text-xl font-semibold">
+                  {t('gamification.top3.title')}
+                </h3>
+                <p className="mt-2 leading-relaxed text-paper/70">{t('gamification.top3.body')}</p>
+              </Reveal>
+              {/* Badges */}
+              <Reveal as="li" delay={180} className="bg-ink p-7">
+                <div aria-hidden className="flex h-20 items-center gap-2.5">
+                  {[Award, Flame, Trophy, CircleCheck].map((B, i) => (
+                    <span
+                      key={i}
+                      className={`flex size-12 items-center justify-center rounded-full border ${
+                        i === 0 ? 'border-lime bg-lime text-ink' : 'border-paper/25 text-paper/70'
+                      }`}
+                    >
+                      <B className="size-5" />
+                    </span>
+                  ))}
+                </div>
+                <h3 className="mt-8 font-display text-xl font-semibold">
+                  {t('gamification.badges.title')}
+                </h3>
+                <p className="mt-2 leading-relaxed text-paper/70">
+                  {t('gamification.badges.body')}
+                </p>
+              </Reveal>
+            </ul>
           </div>
-        </Section>
+        </section>
 
-        {/* 8 · FAQ */}
-        <Section id="otazky" title={t('faq.title')}>
-          <div className="grid max-w-3xl gap-3">
-            {FAQ.map((key) => (
-              <details key={key} className={`${card} group p-0`}>
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                  {t(`faq.${key}.q`)}
-                  <ChevronDown
-                    aria-hidden
-                    className="size-5 shrink-0 text-text-secondary transition-transform group-open:rotate-180"
-                  />
-                </summary>
-                <p className="px-5 pb-5 text-text-secondary">{t(`faq.${key}.a`)}</p>
-              </details>
-            ))}
+        {/* ─── 6 · Privacy ─── */}
+        <section id="sukromie" aria-labelledby="sukromie-title" className="scroll-mt-16">
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead
+              id="sukromie"
+              index="05"
+              title={t('privacy.title')}
+              subtitle={t('privacy.subtitle')}
+            />
+            <ul className="mt-12 grid gap-px overflow-hidden rounded-[22px] border border-hairline-strong bg-hairline-strong md:grid-cols-2">
+              {PRIVACY.map(({ key, icon: Icon }, i) => (
+                <Reveal
+                  as="li"
+                  key={key}
+                  delay={(i % 2) * 80}
+                  className="group flex gap-5 bg-surface p-7 sm:p-8"
+                >
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-hairline-strong transition-colors duration-300 group-hover:border-ink group-hover:bg-lime">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold">
+                      {t(`privacy.${key}.title`)}
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-ink-muted">
+                      {t(`privacy.${key}.body`)}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </ul>
           </div>
-        </Section>
+        </section>
 
-        {/* 9 · Contact / pilot request */}
-        <Section
-          id="kontakt"
-          title={t('contact.title')}
-          subtitle={t('contact.subtitle')}
-          tone="surface"
+        {/* ─── 7 · Pricing (no invented prices) ─── */}
+        <section
+          id="cennik"
+          aria-labelledby="cennik-title"
+          className="scroll-mt-16 border-t border-hairline bg-surface"
         >
-          <div className="max-w-3xl">
-            <PilotForm />
+          <div className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <SectionHead id="cennik" index="06" title={t('pricing.title')} />
+            <div className="mt-12 grid gap-4 md:grid-cols-2">
+              <Reveal className="flex flex-col rounded-[22px] border-[1.5px] border-ink bg-paper p-8">
+                <h3 className="self-start rounded-full bg-lime px-3 py-1 font-display text-lg font-semibold">
+                  {t('pricing.pilot.name')}
+                </h3>
+                <p className="mt-6 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-tight font-semibold tracking-[-0.04em]">
+                  {t('pricing.pilot.price')}
+                </p>
+                <p className="mt-4 flex-1 leading-relaxed text-ink-muted">
+                  {t('pricing.pilot.body')}
+                </p>
+                <a href="#kontakt" className={`${pill.primary} mt-8 self-start`}>
+                  {t('pricing.pilot.cta')}
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </Reveal>
+              <Reveal
+                delay={90}
+                className="flex flex-col rounded-[22px] border border-hairline-strong bg-paper p-8"
+              >
+                <h3 className="self-start py-1 font-display text-lg font-semibold">
+                  {t('pricing.license.name')}
+                </h3>
+                <p className="mt-6 font-mono text-[clamp(1.9rem,3.4vw,2.6rem)] leading-tight tracking-tight">
+                  {t('pricing.license.price')}
+                </p>
+                <p className="mt-4 flex-1 leading-relaxed text-ink-muted">
+                  {t('pricing.license.body')}
+                </p>
+                <a href="#kontakt" className={`${pill.secondary} mt-8 self-start`}>
+                  {t('pricing.license.cta')}
+                </a>
+              </Reveal>
+            </div>
           </div>
-        </Section>
+        </section>
+
+        {/* ─── 8 · FAQ ─── */}
+        <section
+          id="otazky"
+          aria-labelledby="otazky-title"
+          className="scroll-mt-16 border-t border-hairline"
+        >
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <SectionHead id="otazky" index="07" title={t('faq.title')} />
+            </div>
+            <Reveal className="border-t border-ink lg:col-span-7">
+              {FAQ.map((key) => (
+                <details key={key} className="group border-b border-hairline-strong">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-lg font-semibold tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
+                    {t(`faq.${key}.q`)}
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-hairline-strong transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-45 group-open:bg-lime">
+                      <Plus aria-hidden className="size-4" />
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-6 leading-relaxed text-ink-muted">
+                    {t(`faq.${key}.a`)}
+                  </p>
+                </details>
+              ))}
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ─── 9 · Contact / pilot request ─── */}
+        <section
+          id="kontakt"
+          aria-labelledby="kontakt-title"
+          className="scroll-mt-16 border-t border-hairline bg-paper-deep"
+        >
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <SectionHead id="kontakt" index="08" title={t('contact.title')} />
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-muted">
+                {t('contact.subtitle')}
+              </p>
+            </div>
+            <Reveal className="rounded-[22px] border border-hairline-strong bg-surface p-6 sm:p-8 lg:col-span-7">
+              <PilotForm />
+            </Reveal>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-text-secondary sm:flex-row sm:items-center sm:justify-between md:px-10">
-          <p>
-            <span className="font-heading font-bold text-text">{brand}</span> ·{' '}
+      <footer className="bg-ink text-paper">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 md:px-10">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <Wordmark brand={brand} />
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <a
+                href="/student"
+                className="inline-flex min-h-11 items-center gap-1 text-paper/80 hover:text-paper"
+              >
+                {t('footer.studentApp')}
+                <ArrowUpRight aria-hidden className="size-4" />
+              </a>
+              <Link
+                href="/login"
+                className="inline-flex min-h-11 items-center gap-1 text-paper/80 hover:text-paper"
+              >
+                {t('footer.app')}
+                <ArrowUpRight aria-hidden className="size-4" />
+              </Link>
+            </div>
+          </div>
+          <p className="border-t border-paper/15 pt-6 font-mono text-xs text-paper/55">
             {t('footer.project')}
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <a href="/student" className="font-semibold text-primary hover:underline">
-              {t('footer.studentApp')}
-            </a>
-            <Link href="/login" className="font-semibold text-primary hover:underline">
-              {t('footer.app')}
-            </Link>
-          </div>
         </div>
       </footer>
     </>
