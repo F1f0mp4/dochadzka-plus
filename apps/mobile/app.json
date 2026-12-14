@@ -23,7 +23,11 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Dochádzka+",
+      "shortName": "Dochádzka+",
+      "themeColor": "#4F46E5",
+      "backgroundColor": "#F6F7FB"
     },
     "plugins": [
       "expo-router",
@@ -53,7 +57,8 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "baseUrl": "/student"
     }
   }
 }

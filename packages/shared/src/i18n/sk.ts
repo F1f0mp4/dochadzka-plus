@@ -59,6 +59,10 @@ export const sk = {
     requestFailed: 'Prihlásenie sa nepodarilo: {message}',
     teacherOnly: 'Táto aplikácia je určená pre vyučujúcich.',
     studentOnly: 'Táto aplikácia je určená pre študentov.',
+    demo: 'Vyskúšať ako študent (demo)',
+    demoHint: 'Zdieľaný ukážkový účet so skupinou 1AI. Nezadávaj doň osobné údaje.',
+    demoFailed: 'Ukážkové prihlásenie sa nepodarilo. Skús to znova.',
+    or: 'alebo',
   },
   waitlist: {
     title: 'Čakáš na schválenie',
@@ -520,6 +524,9 @@ export const sk = {
       subtitle: 'Študent dostane dochádzku za pochopenie hodiny, nie za podpis na papieri.',
       cta: 'Vyskúšať pilot zadarmo',
       secondary: 'Ako to funguje',
+      studentApp: 'Vyskúšať aplikáciu pre študentov',
+      studentAppHint:
+        'Otvorí sa priamo v prehliadači mobilu. Cez Zdieľať → Pridať na plochu ju máš ako aplikáciu.',
       visualLabel:
         'Ukážka: otázka kvízu na mobile študenta a traja najlepší na projektore v triede',
       phoneQuestion: 'Otázka 3 / 8',
@@ -685,6 +692,7 @@ export const sk = {
     footer: {
       project: 'Školský projekt, Technická univerzita v Košiciach.',
       app: 'Aplikácia pre učiteľov',
+      studentApp: 'Aplikácia pre študentov',
     },
   },
   privacy: {

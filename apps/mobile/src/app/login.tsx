@@ -10,6 +10,8 @@ import { type } from '@/theme';
 
 type Mode = 'password' | 'code';
 const MIN_PASSWORD = 8;
+/** The web build served by apps/web at /student offers a shared demo account (DEMO_LOGIN=true). */
+const DEMO_LOGIN = Platform.OS === 'web' && process.env.EXPO_PUBLIC_DEMO_LOGIN === 'true';
 
 /**
  * S1 Prihlásenie — email + password (sign in or create an account) or a 6-digit code from email.
@@ -99,6 +101,23 @@ export default function LoginScreen() {
     if (err) setError(t('auth.invalidCode'));
   }
 
+  async function demoSignIn() {
+    setError(undefined);
+    setNotice(undefined);
+    setBusy(true);
+    try {
+      const res = await fetch('/api/demo-login', { method: 'POST' });
+      if (!res.ok) throw new Error(String(res.status));
+      const tokens = (await res.json()) as { access_token: string; refresh_token: string };
+      const { error: err } = await supabase.auth.setSession(tokens);
+      if (err) throw err;
+    } catch {
+      setError(t('auth.demoFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const switchMode = (m: Mode) => {
     setMode(m);
     setError(undefined);
@@ -145,6 +164,13 @@ export default function LoginScreen() {
           </Card>
         ) : (
           <Card>
+            {DEMO_LOGIN && (
+              <>
+                <Button label={t('auth.demo')} onPress={() => void demoSignIn()} loading={busy} />
+                <Text style={type.secondary}>{t('auth.demoHint')}</Text>
+                <Text style={[type.secondary, { textAlign: 'center' }]}>{t('auth.or')}</Text>
+              </>
+            )}
             <Segmented
               value={mode}
               onChange={switchMode}

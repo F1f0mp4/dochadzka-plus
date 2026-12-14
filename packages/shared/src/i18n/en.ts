@@ -57,6 +57,10 @@ export const en: Messages = {
     requestFailed: 'Sign-in failed: {message}',
     teacherOnly: 'This app is for teachers.',
     studentOnly: 'This app is for students.',
+    demo: 'Try as a student (demo)',
+    demoHint: 'A shared sample account in group 1AI. Do not enter personal details.',
+    demoFailed: 'Demo sign-in failed. Please try again.',
+    or: 'or',
   },
   waitlist: {
     title: 'Waiting for approval',
@@ -521,6 +525,9 @@ export const en: Messages = {
         'Students get attendance for understanding the lesson, not for a signature on paper.',
       cta: 'Try a free pilot',
       secondary: 'How it works',
+      studentApp: 'Try the student app',
+      studentAppHint:
+        'It opens right in the phone browser. Use Share → Add to Home Screen to keep it as an app.',
       visualLabel:
         "Preview: a quiz question on a student's phone and the top three on the classroom projector",
       phoneQuestion: 'Question 3 / 8',
@@ -687,6 +694,7 @@ export const en: Messages = {
     footer: {
       project: 'School project, Technical University of Košice.',
       app: 'Teacher app',
+      studentApp: 'Student app',
     },
   },
   privacy: {
