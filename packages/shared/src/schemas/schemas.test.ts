@@ -91,6 +91,7 @@ describe('parseJoinCode', () => {
   });
   it('reads the projector deep link', () => {
     expect(parseJoinCode('dochadzka://join?code=482913')).toBe('482913');
+    expect(parseJoinCode('https://example.sk/student/join?code=482913')).toBe('482913');
   });
   it('rejects anything else', () => {
     expect(parseJoinCode('48291')).toBeNull();

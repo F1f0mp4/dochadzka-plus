@@ -19,3 +19,6 @@ supabase/.temp/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# student web app, exported by apps/web/scripts/build-student.mjs
+apps/web/public/student/
