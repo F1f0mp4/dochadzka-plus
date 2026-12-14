@@ -15,6 +15,9 @@ export const supabase: SupabaseClient = createClient(url ?? 'http://localhost', 
     persistSession: true,
     detectSessionInUrl: false,
     flowType: 'pkce',
+    // On the web the student app shares its origin with the teacher app (/student). Its own key
+    // keeps the two sessions apart; supabase-js also syncs sessions between tabs by this key.
+    ...(Platform.OS === 'web' ? { storageKey: 'dochadzka-student-auth' } : {}),
   },
 });
 
