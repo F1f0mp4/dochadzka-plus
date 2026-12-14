@@ -30,8 +30,12 @@ const q = (text: string, ref = '4') => ({
 
 const reply = (text: string, extra: object = {}) =>
   Response.json({
-    candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }],
-    usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 40, thoughtsTokenCount: 10 },
+    status: 'completed',
+    steps: [
+      { type: 'thought', signature: 'x' },
+      { type: 'model_output', content: [{ type: 'text', text }] },
+    ],
+    usage: { total_input_tokens: 100, total_output_tokens: 40, total_thought_tokens: 10 },
     ...extra,
   });
 
@@ -41,8 +45,11 @@ describe('GeminiQuestionGenerator', () => {
   it('sends the system prompt and JSON schema, validates and counts tokens', async () => {
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       const body = JSON.parse(init.body as string);
-      expect(body.systemInstruction.parts[0].text).toContain('Slovak');
-      expect(body.generationConfig.responseMimeType).toBe('application/json');
+      expect(body.model).toBe('gemini-3.5-flash-lite');
+      expect(body.store).toBe(false);
+      expect(body.system_instruction).toContain('Slovak');
+      expect(body.response_format.mime_type).toBe('application/json');
+      expect(body.response_format.schema.required).toEqual(['questions']);
       expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('key');
       return reply(
         JSON.stringify({ questions: [q('Kedy je heuristika prípustná?'), q('Čo je A*?')] }),
@@ -51,8 +58,24 @@ describe('GeminiQuestionGenerator', () => {
     vi.stubGlobal('fetch', fetchMock);
     const result = await new GeminiQuestionGenerator('key').generate(input);
     expect(result.questions).toHaveLength(2);
-    expect(result.usage).toEqual({ model: 'gemini-2.5-flash', inputTokens: 100, outputTokens: 50 });
-    expect(fetchMock.mock.calls[0]![0]).toContain('models/gemini-2.5-flash:generateContent');
+    expect(result.usage).toEqual({
+      model: 'gemini-3.5-flash-lite',
+      inputTokens: 100,
+      outputTokens: 50,
+    });
+    expect(fetchMock.mock.calls[0]![0]).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/interactions',
+    );
+  });
+
+  it('retries a "high demand" reply before giving up', async () => {
+    const replies = [
+      new Response('{"error":{"code":"service_unavailable"}}', { status: 503 }),
+      reply(JSON.stringify({ questions: [q('Kedy je heuristika prípustná?'), q('Čo je A*?')] })),
+    ];
+    vi.stubGlobal('fetch', async () => replies.shift());
+    const result = await new GeminiQuestionGenerator('key', undefined, [0]).generate(input);
+    expect(result.questions).toHaveLength(2);
   });
 
   it('retries once after invalid JSON and drops questions citing slides that do not exist', async () => {
@@ -65,17 +88,23 @@ describe('GeminiQuestionGenerator', () => {
     expect(result.questions.map((x) => x.text)).toEqual(['Dobrá otázka?']);
   });
 
-  it('maps a blocked prompt, a bad key and a server error', async () => {
-    vi.stubGlobal('fetch', async () => reply('', { promptFeedback: { blockReason: 'SAFETY' } }));
-    await expect(new GeminiQuestionGenerator('key').generate(input)).rejects.toMatchObject({
-      code: 'refused',
+  it('maps a failed interaction, a bad key and a server error', async () => {
+    vi.stubGlobal('fetch', async () => reply('', { status: 'failed' }));
+    await expect(
+      new GeminiQuestionGenerator('key', undefined, []).generate(input),
+    ).rejects.toMatchObject({
+      code: 'provider',
     });
     vi.stubGlobal('fetch', async () => new Response('API key not valid', { status: 400 }));
-    await expect(new GeminiQuestionGenerator('key').generate(input)).rejects.toMatchObject({
+    await expect(
+      new GeminiQuestionGenerator('key', undefined, []).generate(input),
+    ).rejects.toMatchObject({
       code: 'not_configured',
     });
     vi.stubGlobal('fetch', async () => new Response('busy', { status: 503 }));
-    await expect(new GeminiQuestionGenerator('key').generate(input)).rejects.toMatchObject({
+    await expect(
+      new GeminiQuestionGenerator('key', undefined, [0, 0]).generate(input),
+    ).rejects.toMatchObject({
       code: 'provider',
     });
   });

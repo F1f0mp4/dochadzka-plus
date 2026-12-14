@@ -75,7 +75,8 @@ never appear there.
 Teacher flow: **Dnes / Hodiny → Pripraviť hodinu** (upload PDF/PPTX, quiz settings) → **Vytvoriť otázky** →
 **Kontrola otázok** (edit, regenerate, delete, add own, approve all). Slides go from the browser straight to
 the Storage bucket `slides`; a server action extracts text per slide (`apps/web/src/server/extract`).
-Generation runs on the server only (`apps/web/src/server/ai`): Gemini by default (JSON schema output)
+Generation runs on the server only (`apps/web/src/server/ai`): Gemini by default (Interactions API with
+JSON schema output, model `GEMINI_MODEL`, default `gemini-3.5-flash-lite`; busy 503/429 replies are retried twice)
 or Claude (structured outputs), every
 question re-validated with the shared zod schema and checked against the slides it cites, token usage
 logged to `ai_usage`. Correct answers are stored in `question_keys`, never in `questions`.
