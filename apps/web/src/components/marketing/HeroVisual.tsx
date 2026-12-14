@@ -57,16 +57,16 @@ export async function HeroVisual() {
         <p className="mt-3 rounded-xl bg-white p-2 text-[11px] font-semibold leading-snug text-text">
           {t('phoneText')}
         </p>
-        <div className="mt-2 grid gap-1.5">
+        <div className="mt-2 grid grid-cols-1 gap-1.5">
           {ANSWERS.map((a) => (
             <span
               key={a.key}
-              className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold ${a.className}`}
+              className={`flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold ${a.className}`}
             >
               <span className="flex size-4 shrink-0 items-center justify-center rounded bg-white/25">
                 {a.letter}
               </span>
-              <span className="truncate">{t(a.key)}</span>
+              <span className="min-w-0 truncate">{t(a.key)}</span>
             </span>
           ))}
         </div>
