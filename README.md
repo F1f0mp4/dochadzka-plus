@@ -85,7 +85,7 @@ logged to `ai_usage`. Correct answers are stored in `question_keys`, never in `q
 
 **Začať hodinu** (or **Schváliť a spustiť kvíz**) opens a lobby at `/app/lessons/<id>/live` (T5). **Otvoriť
 projektor** opens `/projector/<sessionId>` (P1 QR + code → P2 countdown → P3 top 3). Students join from the
-app's **Kvíz** tab with the 6-digit code or by scanning the QR (`dochadzka://join?code=…`), then answer on
+app's **Kvíz** tab with the 6-digit code or by scanning the QR (`https://<site>/student/join?code=…`, which a phone camera opens in the student web app), then answer on
 their phones (S4) and see their result (S5). When the quiz ends, results are scored with `packages/shared`
 and written to `quiz_results` and `attendance`. **Výsledky** (T6) shows the table with overrides, CSV export
 and **Potvrdiť dochádzku**.
@@ -137,6 +137,15 @@ In T3 the teacher can record their talk in the browser.
 The landing page is at `/`, in Slovak with an English toggle.
 - **Copy:** all text is in `packages/shared/src/i18n` under `landing`. The licence price stays `[CENA]` until there is a real one. Add no testimonials, logos or statistics until real ones exist.
 - **Pilot requests:** the form saves to the `pilot_requests` table. Anyone can submit, but only the secret key can read the table, so open it in the Supabase dashboard (Table Editor → `pilot_requests`). A hidden honeypot field drops most bot submissions without storing them.
+
+## Student web app (/student)
+
+The Expo student app is also served as a web app at `/student`, so anyone can try it on a phone without a store. The landing page links to it.
+- **Build:** `apps/web` runs `scripts/build-student.mjs` before `next build` (also on Vercel). It exports the app into `apps/web/public/student` (git-ignored), using the web app's public Supabase values. Run `pnpm --filter @dochadzka/web build:student` once to try it with `pnpm dev:web`.
+- **Install:** it has a web manifest, so **Share → Add to Home Screen** opens it full screen like an app.
+- **Join:** the projector QR now links to `/student/join?code=…`. A phone camera opens it in the web app. The native app's scanner reads the same link.
+- **Demo:** with `DEMO_LOGIN=true` (and `SUPABASE_SECRET_KEY`), the sign-in screen shows **Vyskúšať ako študent (demo)**. It signs in to one shared demo student (`DEMO_STUDENT_EMAIL`, default `demo@student.dochadzka.test`), created on first use and added to the groups named `DEMO_GROUP_NAME` (default `1AI`). No password exists; the server makes a one-time sign-in link and exchanges it. Because the account is shared, only one device can join a given quiz with it.
+- **Limits on the web:** no push notifications and no 10-minute reminder.
 
 ## Commands
 

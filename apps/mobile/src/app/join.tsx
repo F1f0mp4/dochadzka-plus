@@ -6,7 +6,7 @@ import { Button, Notice, Screen } from '@/components/ui';
 import { joinQuiz, parseJoinCode } from '@/lib/quiz';
 import { colors, type } from '@/theme';
 
-/** Deep link from the projector QR: dochadzka://join?code=123456. */
+/** Join link from the projector QR: /student/join?code=123456 on the web, or dochadzka://join?code=… */
 export default function JoinLink() {
   const t = useTranslations('student.quiz');
   const router = useRouter();

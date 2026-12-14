@@ -187,6 +187,17 @@ export default async function HomePage() {
                   {t('hero.secondary')}
                 </a>
               </div>
+              {/* The Expo web export served from public/student; not a Next route, so a plain link. */}
+              <a
+                href="/student"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
+              >
+                <Smartphone aria-hidden className="size-5" />
+                {t('hero.studentApp')}
+              </a>
+              <p className="mt-1 max-w-xl text-sm text-text-secondary">
+                {t('hero.studentAppHint')}
+              </p>
             </div>
             <HeroVisual />
           </div>
@@ -337,9 +348,14 @@ export default async function HomePage() {
             <span className="font-heading font-bold text-text">{brand}</span> ·{' '}
             {t('footer.project')}
           </p>
-          <Link href="/login" className="font-semibold text-primary hover:underline">
-            {t('footer.app')}
-          </Link>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href="/student" className="font-semibold text-primary hover:underline">
+              {t('footer.studentApp')}
+            </a>
+            <Link href="/login" className="font-semibold text-primary hover:underline">
+              {t('footer.app')}
+            </Link>
+          </div>
         </div>
       </footer>
     </>

@@ -2,9 +2,13 @@
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 
-/** QR with the deep link the student app opens: dochadzka://join?code=123456. */
+/**
+ * QR target: the student web app's join page on this site (/student/join?code=123456), so a phone
+ * camera opens it in the browser. The native app's own scanner reads the code from any such link.
+ */
 export function joinLink(code: string) {
-  return `dochadzka://join?code=${code}`;
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  return `${origin}/student/join?code=${code}`;
 }
 
 export function QrCode({
