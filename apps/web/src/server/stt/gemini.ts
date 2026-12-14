@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  createInteraction,
+  DEFAULT_GEMINI_MODEL,
+  InteractionHttpError,
+  type InteractionReply,
+} from '@/server/gemini/interactions';
 import { TranscriptionError, type AudioPart, type Segment, type SpeechToText } from './types';
 
 /** Inline audio limit of a Gemini request (the whole request must stay under 20 MB). */
@@ -9,6 +15,26 @@ const outputSchema = z.object({
     z.object({ start: z.number().nonnegative(), end: z.number().nonnegative(), text: z.string() }),
   ),
 });
+
+/** Segments as a JSON Schema for the Interactions API's response_format. */
+const SEGMENTS_SCHEMA = {
+  type: 'object',
+  properties: {
+    segments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          start: { type: 'number' },
+          end: { type: 'number' },
+          text: { type: 'string' },
+        },
+        required: ['start', 'end', 'text'],
+      },
+    },
+  },
+  required: ['segments'],
+};
 
 const PROMPT = (language: string) =>
   `Transcribe this lecture recording word for word in its original language (${language}). ` +
@@ -24,7 +50,7 @@ export class GeminiSpeechToText implements SpeechToText {
   readonly name = 'gemini';
   constructor(
     private readonly apiKey: string,
-    private readonly model = 'gemini-2.5-flash',
+    private readonly model = DEFAULT_GEMINI_MODEL,
   ) {}
 
   async transcribe(part: AudioPart, language: string): Promise<Segment[]> {
@@ -34,62 +60,28 @@ export class GeminiSpeechToText implements SpeechToText {
         'too_large',
       );
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
-      body: JSON.stringify({
-        contents: [
+    let reply: InteractionReply;
+    try {
+      reply = await createInteraction({
+        apiKey: this.apiKey,
+        model: this.model,
+        input: [
+          { type: 'text', text: PROMPT(language) },
           {
-            parts: [
-              { text: PROMPT(language) },
-              {
-                inline_data: {
-                  mime_type: part.mimeType,
-                  data: Buffer.from(part.data).toString('base64'),
-                },
-              },
-            ],
+            type: 'audio',
+            mime_type: part.mimeType,
+            data: Buffer.from(part.data).toString('base64'),
           },
         ],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              segments: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    start: { type: 'NUMBER' },
-                    end: { type: 'NUMBER' },
-                    text: { type: 'STRING' },
-                  },
-                  required: ['start', 'end', 'text'],
-                },
-              },
-            },
-            required: ['segments'],
-          },
-        },
-      }),
-    });
-    if (res.status === 429) {
-      throw new TranscriptionError(
-        'Gemini rate limit',
-        'rate_limited',
-        Number(res.headers.get('retry-after')) || 30,
-      );
+        schema: SEGMENTS_SCHEMA,
+      });
+    } catch (e) {
+      if (e instanceof InteractionHttpError && e.status === 429) {
+        throw new TranscriptionError('Gemini rate limit', 'rate_limited', e.retryAfterSec ?? 30);
+      }
+      throw new TranscriptionError(e instanceof Error ? e.message : String(e), 'provider');
     }
-    if (!res.ok)
-      throw new TranscriptionError(`Gemini ${res.status}: ${await res.text()}`, 'provider');
-
-    const body = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+    const text = reply.text;
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);

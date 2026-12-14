@@ -120,16 +120,25 @@ describe('GroqSpeechToText', () => {
 describe('GeminiSpeechToText', () => {
   it('parses the JSON segments and rejects malformed output', async () => {
     const reply = (text: string) =>
-      Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
-    vi.stubGlobal('fetch', async () =>
-      reply(JSON.stringify({ segments: [{ start: 1.5, end: 3, text: ' A* ' }] })),
-    );
+      Response.json({
+        status: 'completed',
+        steps: [{ type: 'model_output', content: [{ type: 'text', text }] }],
+      });
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string);
+      expect(body.input[1]).toMatchObject({ type: 'audio', mime_type: 'audio/webm' });
+      return reply(JSON.stringify({ segments: [{ start: 1.5, end: 3, text: ' A* ' }] }));
+    });
     expect(await new GeminiSpeechToText('k').transcribe(part(0), 'sk')).toEqual([
       { start: 1.5, end: 3, text: 'A*' },
     ]);
     vi.stubGlobal('fetch', async () => reply('not json'));
     await expect(new GeminiSpeechToText('k').transcribe(part(0), 'sk')).rejects.toMatchObject({
       code: 'invalid_output',
+    });
+    vi.stubGlobal('fetch', async () => new Response('slow down', { status: 429 }));
+    await expect(new GeminiSpeechToText('k').transcribe(part(0), 'sk')).rejects.toMatchObject({
+      code: 'rate_limited',
     });
   });
 });
