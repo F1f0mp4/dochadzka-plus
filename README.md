@@ -127,6 +127,12 @@ In T3 the teacher can record their talk in the browser.
 - **Questions:** the transcript is added to the slide text for question generation. Questions from the recording cite the time, e.g. "Nahrávka 34:10". A lesson can also be prepared from a recording alone.
 - **7-day deletion:** the database sets the audio deadline to 7 days after upload. `GET /api/cron/delete-audio` (daily, `apps/web/vercel.json`, needs `CRON_SECRET` and `SUPABASE_SECRET_KEY`) deletes expired files and keeps the transcript.
 
+## Landing page (Phase 6)
+
+The landing page is at `/`, in Slovak with an English toggle.
+- **Copy:** all text is in `packages/shared/src/i18n` under `landing`. The licence price stays `[CENA]` until there is a real one. Add no testimonials, logos or statistics until real ones exist.
+- **Pilot requests:** the form saves to the `pilot_requests` table. Anyone can submit, but only the secret key can read the table, so open it in the Supabase dashboard (Table Editor → `pilot_requests`). A hidden honeypot field drops most bot submissions without storing them.
+
 ## Commands
 
 | Command         | Does                                                                     |
