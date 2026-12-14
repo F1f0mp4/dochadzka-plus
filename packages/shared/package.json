@@ -9,7 +9,8 @@
     "./scoring": "./src/scoring/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./results": "./src/results/index.ts",
-    "./student": "./src/student/index.ts"
+    "./student": "./src/student/index.ts",
+    "./overview": "./src/overview/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
