@@ -16,7 +16,8 @@ import {
   type GenerateOutcome,
 } from '@/server/questions';
 
-const uuid = z.uuid();
+// Any 8-4-4-4-12 hex id: Postgres accepts ids that are not RFC 4122 UUIDs (the seed derives them with md5()).
+const uuid = z.guid();
 
 /** Every action: signed-in teacher, owns the lesson, and the lesson is not in a live quiz. */
 async function guard(lessonId: string) {

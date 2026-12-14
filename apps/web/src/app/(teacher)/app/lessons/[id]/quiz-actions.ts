@@ -16,7 +16,8 @@ import {
   type SessionAction,
 } from '@/server/quiz';
 
-const uuid = z.uuid();
+// Any 8-4-4-4-12 hex id: Postgres accepts ids that are not RFC 4122 UUIDs (the seed derives them with md5()).
+const uuid = z.guid();
 const ACTIONS: SessionAction[] = [
   'start',
   'pause',
@@ -78,7 +79,12 @@ export async function overrideAction(lessonId: string, userId: string, status: s
   if (!uuid.safeParse(lessonId).success || !uuid.safeParse(userId).success || !parsed.success) {
     return { ok: false as const };
   }
-  await overrideAttendance(lessonId, userId, parsed.data);
+  try {
+    await overrideAttendance(lessonId, userId, parsed.data);
+  } catch (e) {
+    console.error('attendance override failed', e);
+    return { ok: false as const };
+  }
   revalidatePath(`/app/lessons/${lessonId}/results`);
   return { ok: true as const };
 }

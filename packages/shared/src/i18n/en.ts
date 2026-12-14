@@ -290,6 +290,8 @@ export const en: Messages = {
       notJoined: 'Did not join',
       changeLabel: 'Change status: {name}',
       overridden: 'edited',
+      overrideFailed: 'The change for {name} could not be saved. Please try again.',
+      actionFailed: 'The action could not be completed. Please try again.',
       noSession: 'This lesson has no finished quiz yet.',
       computing: 'Results are still being computed…',
       csvRank: 'Rank',
