@@ -1,0 +1,15 @@
+<!-- Supabase → Authentication → Emails → Confirm signup. Subject: "Potvrď svoj účet v Dochádzke+" -->
+<div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #12131a">
+  <h1 style="font-size: 22px; margin: 0 0 8px">Dochádzka+</h1>
+  <p style="margin: 0 0 16px; color: #5b6070">Potvrď svoj e-mail kódom:</p>
+  <p
+    style="font-size: 32px; font-weight: 700; letter-spacing: 8px; margin: 0 0 24px; padding: 16px; background: #eef0ff; color: #4f46e5; border-radius: 12px; text-align: center"
+  >
+    {{ .Token }}
+  </p>
+  <p style="margin: 0 0 24px">
+    alebo odkazom:
+    <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup" style="color: #4f46e5">Potvrdiť účet</a>
+  </p>
+  <p style="font-size: 12px; color: #5b6070">Ak si účet nevytváral(a), tento e-mail ignoruj.</p>
+</div>

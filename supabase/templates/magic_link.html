@@ -1,0 +1,15 @@
+<!-- Supabase → Authentication → Emails → Magic Link. Subject: "Tvoj prihlasovací kód: {{ .Token }}" -->
+<div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #12131a">
+  <h1 style="font-size: 22px; margin: 0 0 8px">Dochádzka+</h1>
+  <p style="margin: 0 0 16px; color: #5b6070">Tvoj prihlasovací kód (platí 1 hodinu, dá sa použiť raz):</p>
+  <p
+    style="font-size: 32px; font-weight: 700; letter-spacing: 8px; margin: 0 0 24px; padding: 16px; background: #eef0ff; color: #4f46e5; border-radius: 12px; text-align: center"
+  >
+    {{ .Token }}
+  </p>
+  <p style="margin: 0 0 8px; color: #5b6070">Zadaj ho v aplikácii, alebo sa prihlás týmto odkazom:</p>
+  <p style="margin: 0 0 24px">
+    <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email" style="color: #4f46e5">Prihlásiť sa</a>
+  </p>
+  <p style="font-size: 12px; color: #5b6070">Ak si o prihlásenie nežiadal(a), tento e-mail ignoruj.</p>
+</div>
