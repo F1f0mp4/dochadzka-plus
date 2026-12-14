@@ -463,6 +463,192 @@ export const en: Messages = {
     reminder: { title: 'In 10 minutes: {subject}', body: '{type} · {room}' },
     channel: 'Quizzes and attendance',
   },
+  landing: {
+    skip: 'Skip to content',
+    nav: {
+      label: 'Main navigation',
+      how: 'How it works',
+      benefits: 'Benefits',
+      privacy: 'Privacy',
+      pricing: 'Pricing',
+      faq: 'FAQ',
+      signIn: 'Sign in',
+    },
+    hero: {
+      eyebrow: 'Attendance through a short quiz at the end of class',
+      title: 'Attendance that students earn.',
+      subtitle:
+        'Students get attendance for understanding the lesson, not for a signature on paper.',
+      cta: 'Try a free pilot',
+      secondary: 'How it works',
+      visualLabel:
+        "Preview: a quiz question on a student's phone and the top three on the classroom projector",
+      phoneQuestion: 'Question 3 / 8',
+      phoneText: 'Which heuristic is admissible for A*?',
+      phoneA: 'Manhattan distance',
+      phoneB: 'A random number',
+      phoneC: 'Twice the cost',
+      phoneD: 'Zero minus 1',
+      phoneConfirm: 'Confirm answer',
+      podiumTitle: 'Top 3',
+      podiumFirst: 'owl_42',
+      podiumSecond: 'lambda',
+      podiumThird: 'coder',
+      podiumPoints: '{points} pts',
+    },
+    problem: {
+      title: 'Why signatures on paper are not enough',
+      paper: {
+        title: 'Paper lists',
+        body: 'The sheet goes round the room, slows the class down, and someone has to copy it into the system afterwards.',
+      },
+      proxy: {
+        title: 'Signing for a friend',
+        body: 'A signature proves nothing. Anyone can sign for a classmate who is not in the room.',
+      },
+      feedback: {
+        title: 'No feedback',
+        body: 'Signatures do not tell the teacher what students actually understood.',
+      },
+    },
+    how: {
+      title: 'How it works',
+      subtitle: 'Four steps. The app does most of the work.',
+      step: 'Step {n}',
+      upload: {
+        title: 'Upload the slides',
+        body: 'Before class the teacher uploads a PDF or PPTX, and can also record the lecture during class.',
+      },
+      generate: {
+        title: 'AI writes the questions',
+        body: 'Questions come only from the slides and the transcript, each citing its slide or timestamp. The teacher reviews and approves every one.',
+      },
+      answer: {
+        title: 'Students answer',
+        body: 'About 10 minutes before the end the quiz starts. Students join with the code or QR on the projector and answer on their phones.',
+      },
+      record: {
+        title: 'Attendance records itself',
+        body: 'Anyone with at least 30 % correct answers gets attendance. The teacher confirms the results in one click and can export them to CSV.',
+      },
+    },
+    audiences: {
+      title: 'Who Dochádzka+ is for',
+      teachers: {
+        title: 'For teachers',
+        a: 'Questions from your own materials, ready in minutes',
+        b: 'See at once which question the class found hardest',
+        c: 'Change any student’s result: present, absent or excused',
+      },
+      students: {
+        title: 'For students',
+        a: 'Attendance for understanding the lesson, not for a signature',
+        b: 'Score, rank and correct answers right after the quiz',
+        c: 'Streaks, points and badges for coming regularly',
+      },
+      faculty: {
+        title: 'For faculties',
+        a: 'Attendance records without paper or retyping',
+        b: 'Attendance overview by subject and group',
+        c: 'GDPR-compliant processing; recordings are deleted after 7 days',
+      },
+    },
+    gamification: {
+      title: 'A reason to come to the next class too',
+      subtitle: 'Speed only affects the ranking, never attendance.',
+      streak: {
+        title: 'Streak',
+        body: 'Each attended lesson in a row extends the streak. An excused absence does not break it.',
+      },
+      top3: {
+        title: 'Top 3 on the projector',
+        body: 'After the quiz the projector shows the top three, by nickname.',
+      },
+      badges: {
+        title: 'Badges',
+        body: 'For a perfect week, a top 3 finish, a 100 % score or a 10-lesson streak.',
+      },
+    },
+    privacy: {
+      title: 'Privacy and security',
+      subtitle: 'Designed with GDPR in mind.',
+      audio: {
+        title: 'Recordings deleted after 7 days',
+        body: 'Audio is used only to write questions. After 7 days the file is deleted automatically and only the transcript remains.',
+      },
+      nicknames: {
+        title: 'Nicknames on the projector',
+        body: 'Real names appear on the projector only if the teacher turns them on.',
+      },
+      access: {
+        title: 'Everyone sees only their own data',
+        body: 'Students see only their own answers and attendance. Teachers see only data from their own lessons.',
+      },
+      cheat: {
+        title: 'Cheating protection',
+        body: 'The join code changes every 30 seconds, one device belongs to one student, and the question order differs for everyone.',
+      },
+    },
+    pricing: {
+      title: 'Pricing',
+      pilot: {
+        name: 'Pilot',
+        price: 'Free for 1 semester',
+        body: 'Try Dochádzka+ on selected subjects for one semester.',
+        cta: 'Request a pilot',
+      },
+      license: {
+        name: 'Faculty licence',
+        price: '[PRICE]',
+        body: 'For the whole faculty once the pilot ends.',
+        cta: 'Contact us',
+      },
+    },
+    faq: {
+      title: 'Frequently asked questions',
+      noPhone: {
+        q: 'What if a student has no phone?',
+        a: 'The teacher marks them present or excused by hand in the lesson results. Only one student can use a device in a quiz.',
+      },
+      late: {
+        q: 'What if a student arrives late?',
+        a: 'They can join at any time while the quiz is running. Questions they missed count as wrong.',
+      },
+      wrongQuestion: {
+        q: 'What if the AI writes a wrong question?',
+        a: 'The quiz cannot start until the teacher approves every question. Each one can be edited, regenerated or deleted, and the teacher can add their own. A student’s result can also be changed after the quiz.',
+      },
+      whoSees: {
+        q: 'Who sees a student’s score?',
+        a: 'The student and the subject’s teacher see the score and rank. The projector shows only the top three, by nickname.',
+      },
+    },
+    contact: {
+      title: 'Request a pilot',
+      subtitle:
+        'Write to us and we will get back to you with the next steps. A one-semester pilot is free.',
+      name: 'Full name',
+      faculty: 'Faculty and university',
+      email: 'Email',
+      message: 'Message',
+      optional: '(optional)',
+      messagePlaceholder: 'Which subjects would you like to try Dochádzka+ on?',
+      submit: 'Send request',
+      sending: 'Sending…',
+      success: 'Thank you! We have received your request and will be in touch soon.',
+      error: 'The request could not be sent. Please try again.',
+      invalidName: 'Enter your name (at least 2 characters).',
+      invalidFaculty: 'Enter your faculty (at least 2 characters).',
+      invalidEmail: 'Enter a valid email.',
+      invalidMessage: 'The message can be at most 2000 characters.',
+      privacy: 'We use the details from this form only to contact you about the pilot.',
+      honeypot: 'Leave this field empty',
+    },
+    footer: {
+      project: 'School project, Technical University of Košice.',
+      app: 'Teacher app',
+    },
+  },
   privacy: {
     projectorNames: 'The projector shows nicknames, not names.',
   },
