@@ -49,3 +49,161 @@
     transform: none;
   }
 }
+
+/* ───────────────────────── Landing page (marketing only) ─────────────────────────
+ * The landing page has its own editorial look: warm paper, deep ink, one acid-lime accent.
+ * Everything is scoped under .landing, so the teacher app keeps its tokens. Inside .landing the
+ * shared tokens are remapped too, so shared primitives (buttons, inputs, the pilot form) follow.
+ */
+@theme {
+  --color-paper: #f7f6f2;
+  --color-paper-deep: #efede6;
+  --color-ink: #111216;
+  --color-ink-soft: #2a2b31;
+  --color-ink-muted: #56575e;
+  --color-hairline: rgb(17 18 22 / 0.1);
+  --color-hairline-strong: rgb(17 18 22 / 0.18);
+  --color-lime: #d4ff3a;
+  --color-lime-deep: #b8e61a;
+  --color-signal: #ff5a1f;
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.landing {
+  --color-bg: var(--color-paper);
+  --color-surface: #fdfcf9;
+  --color-border: var(--color-hairline);
+  --color-input-border: var(--color-hairline-strong);
+  --color-text: var(--color-ink);
+  --color-text-secondary: var(--color-ink-muted);
+  --color-primary: var(--color-ink);
+  --color-primary-hover: #000;
+  --color-primary-soft: var(--color-paper-deep);
+  --color-on-primary: var(--color-paper);
+  --font-heading: var(--font-display);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.landing ::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Paper grain: one fixed layer, no pointer events, barely there. */
+.landing::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Architectural grid for selected zones, fading out at the edges. */
+.l-grid {
+  background-image:
+    linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 30%, transparent 80%);
+}
+.l-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(247 246 242 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(247 246 242 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Highlighter stroke behind a word. */
+.l-mark {
+  background: linear-gradient(
+    transparent 58%,
+    var(--color-lime) 58%,
+    var(--color-lime) 92%,
+    transparent 92%
+  );
+  padding-inline: 0.06em;
+  box-decoration-break: clone;
+}
+
+/* Motion: only for people who have not asked for less. Without it, everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes l-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .l-enter {
+    animation: l-enter 640ms var(--ease-out-quint) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  [data-reveal='pending'] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  [data-reveal='shown'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms var(--ease-out-quint),
+      transform 700ms var(--ease-out-quint);
+    transition-delay: var(--d, 0ms);
+  }
+
+  @keyframes l-pop {
+    0% {
+      transform: scale(0.92);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.02);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .l-pop {
+    animation: l-pop 380ms var(--ease-out-quint) both;
+  }
+
+  @keyframes l-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .l-live-dot {
+    animation: l-pulse 1.6s ease-in-out infinite;
+  }
+}
