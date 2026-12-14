@@ -119,6 +119,10 @@ Notifications:
 - **Quiz started / attendance below the minimum:** database triggers queue these in `push_outbox`. The web server sends them through the Expo push service right after the teacher starts or confirms a quiz. This needs `SUPABASE_SECRET_KEY` in `apps/web/.env.local`, a development or EAS build, and an EAS project id in `apps/mobile/app.json` (`extra.eas.projectId`, created by `eas init`). Expo Go on Android cannot receive remote pushes. Without these, the app works and messages stay queued.
 - **Retries:** `GET /api/push/dispatch` with `Authorization: Bearer $CRON_SECRET` sends anything left in the queue. It can run on a schedule.
 
+## Attendance overview (T7)
+
+**Dochádzka** in the teacher app shows, per subject, a students × lessons table with each student's attendance %. Filter by group, date range (Bratislava calendar days) or "Len pod minimom". Only lessons with recorded attendance count; excused lessons are left out of the %, as in the student app. Students under the subject's `min_attendance_pct` are flagged with how many lessons in a row they still need. The logic is in `packages/shared/src/overview`.
+
 ## Voice recording (Phase 5)
 
 In T3 the teacher can record their talk in the browser.
