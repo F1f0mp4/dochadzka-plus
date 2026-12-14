@@ -292,6 +292,8 @@ export const sk = {
       notJoined: 'Bez pripojenia',
       changeLabel: 'Zmeniť stav: {name}',
       overridden: 'upravené',
+      overrideFailed: 'Zmenu pre {name} sa nepodarilo uložiť. Skús to znova.',
+      actionFailed: 'Akciu sa nepodarilo dokončiť. Skús to znova.',
       noSession: 'Táto hodina ešte nemá ukončený kvíz.',
       computing: 'Výsledky sa ešte počítajú…',
       csvRank: 'Poradie',

@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useOptimistic, useTransition } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from '@dochadzka/shared';
 import { formatDuration } from '@dochadzka/shared/results';
 import { card, chip } from '@/components/ui';
@@ -25,6 +25,7 @@ export function ResultsTable({
   const t = useTranslations('teacher.results');
   const ts = useTranslations('status');
   const [, start] = useTransition();
+  const [failedName, setFailedName] = useState<string | null>(null);
   const [optimistic, setOptimistic] = useOptimistic(
     rows,
     (current, change: { userId: string; status: AttendanceStatus }) =>
@@ -37,6 +38,12 @@ export function ResultsTable({
 
   return (
     <div className={`${card} overflow-x-auto p-0`}>
+      <p
+        role="alert"
+        className={failedName ? 'px-5 pt-4 text-sm font-medium text-danger' : 'sr-only'}
+      >
+        {failedName ? t('overrideFailed', { name: failedName }) : ''}
+      </p>
       <table className="w-full min-w-[40rem] text-left text-sm">
         <thead className="border-b border-border text-text-secondary">
           <tr>
@@ -94,9 +101,11 @@ export function ResultsTable({
                   disabled={locked}
                   onChange={(e) => {
                     const status = e.target.value as AttendanceStatus;
+                    setFailedName(null);
                     start(async () => {
                       setOptimistic({ userId: r.userId, status });
-                      await overrideAction(lessonId, r.userId, status);
+                      const res = await overrideAction(lessonId, r.userId, status);
+                      if (!res.ok) setFailedName(r.fullName);
                     });
                   }}
                 >
