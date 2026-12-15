@@ -9,6 +9,7 @@ export function Ring({
   size = 160,
   stroke = 14,
   color = colors.primary,
+  track = colors.track,
   label,
   children,
 }: {
@@ -16,6 +17,7 @@ export function Ring({
   size?: number;
   stroke?: number;
   color?: string;
+  track?: string;
   label: string;
   children?: ReactNode;
 }) {
@@ -31,14 +33,7 @@ export function Ring({
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
     >
       <Svg width={size} height={size}>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={colors.track}
-          strokeWidth={stroke}
-          fill="none"
-        />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         {value > 0 && (
           <Circle
             cx={size / 2}

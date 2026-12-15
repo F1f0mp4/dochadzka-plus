@@ -23,7 +23,7 @@ import {
   type Gamification,
 } from '@/lib/student';
 import { supabase } from '@/lib/supabase';
-import { colors, fontFamily, radii, sizes, type } from '@/theme';
+import { colors, fontFamily, hairlineStrong, radii, sizes, type } from '@/theme';
 
 const BADGE_ICON: Record<BadgeKey, (color: string) => ReactNode> = {
   perfect_week: (c) => <CalendarCheck color={c} size={26} />,
@@ -99,17 +99,17 @@ export default function ProfileScreen() {
 
       <View style={styles.tiles}>
         <Tile
-          icon={<Award color={colors.primary} size={22} />}
+          icon={<Award color={colors.text} size={20} />}
           value={String(game?.points ?? 0)}
           label={t('student.profile.points')}
         />
         <Tile
-          icon={<Flame color={colors.danger} size={22} />}
+          icon={<Flame color={colors.signal} size={20} />}
           value={String(game?.streak ?? 0)}
           label={t('student.profile.streak')}
         />
         <Tile
-          icon={<Trophy color={colors.warning} size={22} />}
+          icon={<Trophy color={colors.text} size={20} />}
           value={String(game?.bestStreak ?? 0)}
           label={t('student.profile.bestStreak')}
         />
@@ -129,13 +129,10 @@ export default function ProfileScreen() {
               accessibilityLabel={`${t(`student.badges.${key}.title`)}. ${t(`student.badges.${key}.hint`)}.${has ? '' : ` ${t('student.profile.badgeLocked')}.`}`}
             >
               <View
-                style={[
-                  styles.badgeIcon,
-                  { backgroundColor: has ? colors.amberSoft : colors.track },
-                ]}
+                style={[styles.badgeIcon, { backgroundColor: has ? colors.lime : colors.track }]}
               >
                 {has ? (
-                  BADGE_ICON[key](colors.onAmberSoft)
+                  BADGE_ICON[key](colors.onLime)
                 ) : (
                   <Lock color={colors.textSecondary} size={22} />
                 )}
@@ -318,7 +315,7 @@ function Identity() {
               }}
               style={styles.iconButton}
             >
-              <Pencil color={colors.primary} size={20} />
+              <Pencil color={colors.text} size={20} />
             </Pressable>
           </View>
         </>
@@ -358,7 +355,7 @@ function SwitchRow({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ gap: 2 }}>
-      <Text style={type.secondary}>{label}</Text>
+      <Text style={type.eyebrow}>{label}</Text>
       <Text style={type.bodyStrong}>{value}</Text>
     </View>
   );
@@ -368,27 +365,45 @@ function Tile({ icon, value, label }: { icon: ReactNode; value: string; label: s
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${value} ${label}`}>
       {icon}
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={type.secondary}>{label}</Text>
+      <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={type.eyebrow}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 12 },
-  tile: { flex: 1, backgroundColor: colors.surface, borderRadius: radii.card, padding: 14, gap: 4 },
-  tileValue: { fontFamily: fontFamily.heading, fontSize: 22, color: colors.text },
+  tile: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: hairlineStrong,
+    padding: 14,
+    gap: 6,
+  },
+  tileValue: {
+    fontFamily: fontFamily.heading,
+    fontSize: 22,
+    letterSpacing: -0.8,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   badge: {
     width: '47%',
     flexGrow: 1,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: hairlineStrong,
     padding: 14,
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
-  badgeLocked: { opacity: 0.75 },
+  badgeLocked: { opacity: 0.7, borderStyle: 'dashed' },
   badgeIcon: {
     width: 52,
     height: 52,
@@ -398,7 +413,7 @@ const styles = StyleSheet.create({
   },
   history: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   historyDot: { width: 16, height: 16, borderRadius: 8 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  divider: { height: 1, backgroundColor: hairlineStrong },
   iconButton: {
     minWidth: sizes.touchMin,
     minHeight: sizes.touchMin,
@@ -409,12 +424,17 @@ const styles = StyleSheet.create({
   segmentItem: {
     flex: 1,
     minHeight: sizes.touchMin,
-    borderRadius: radii.button,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.inputBorder,
+    borderColor: hairlineStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  segmentText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: colors.text },
+  segmentText: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 13,
+    letterSpacing: 0.8,
+    color: colors.text,
+  },
 });

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { Button, Card, Field, Notice, Screen, Segmented } from '@/components/ui';
+import { Wordmark } from '@/components/Wordmark';
 import { useAuth } from '@/lib/auth';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import { type } from '@/theme';
@@ -145,9 +146,10 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'center', gap: 20 }}
       >
-        <View style={{ gap: 6 }}>
-          <Text style={type.h1} accessibilityRole="header">
-            {t('brand.name')}
+        <View style={{ gap: 14 }}>
+          <Wordmark brand={t('brand.name')} />
+          <Text style={[type.h1, { fontSize: 40, lineHeight: 42, letterSpacing: -1.8 }]}>
+            {t('brand.tagline')}
           </Text>
           <Text style={type.secondary}>{t('auth.subtitle')}</Text>
         </View>
@@ -166,9 +168,14 @@ export default function LoginScreen() {
           <Card>
             {DEMO_LOGIN && (
               <>
-                <Button label={t('auth.demo')} onPress={() => void demoSignIn()} loading={busy} />
+                <Button
+                  label={t('auth.demo')}
+                  variant="lime"
+                  onPress={() => void demoSignIn()}
+                  loading={busy}
+                />
                 <Text style={type.secondary}>{t('auth.demoHint')}</Text>
-                <Text style={[type.secondary, { textAlign: 'center' }]}>{t('auth.or')}</Text>
+                <Text style={[type.eyebrow, { textAlign: 'center' }]}>{t('auth.or')}</Text>
               </>
             )}
             <Segmented

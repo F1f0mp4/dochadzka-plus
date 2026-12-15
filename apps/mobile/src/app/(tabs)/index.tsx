@@ -7,13 +7,13 @@ import {
   type SubjectStats,
 } from '@dochadzka/shared/student';
 import { Link, useFocusEffect, useRouter } from 'expo-router';
-import { CalendarDays, ChevronRight, Flame, Radio } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, Flame } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFormatter, useNow, useTranslations } from 'use-intl';
 import { Ring } from '@/components/Ring';
-import { Card } from '@/components/ui';
+import { Card, Eyebrow } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { scheduleLessonReminders } from '@/lib/notifications';
 import { findLiveSession, type LiveSession } from '@/lib/quiz';
@@ -24,7 +24,7 @@ import {
   loadSubjects,
   type TimetableLesson,
 } from '@/lib/student';
-import { colors, fontFamily, radii, sizes, spacing, type } from '@/theme';
+import { colors, fontFamily, hairline, onDark, radii, sizes, spacing, type } from '@/theme';
 
 type HomeData = {
   live: LiveSession | null;
@@ -96,9 +96,9 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <View style={{ gap: 2, flexShrink: 1 }}>
-            <Text style={type.secondary}>
+            <Eyebrow>
               {format.dateTime(now, { weekday: 'long', day: 'numeric', month: 'long' })}
-            </Text>
+            </Eyebrow>
             <Text style={type.h1} accessibilityRole="header">
               {t('student.home.greeting', { name: firstName })}
             </Text>
@@ -108,7 +108,7 @@ export default function HomeScreen() {
             accessible
             accessibilityLabel={t('student.home.streak', { count: data?.streak ?? 0 })}
           >
-            <Flame size={16} color={colors.onAmberSoft} />
+            <Flame size={16} color={colors.onLime} />
             <Text style={styles.streakText}>
               {t('student.home.streak', { count: data?.streak ?? 0 })}
             </Text>
@@ -121,27 +121,29 @@ export default function HomeScreen() {
             onPress={() => router.navigate('/quiz')}
             style={({ pressed }) => [styles.liveBanner, pressed && { opacity: 0.9 }]}
           >
-            <Radio color={colors.onAmber} size={24} />
+            <View style={styles.liveDot} />
             <View style={{ flex: 1 }}>
               <Text style={styles.liveTitle}>{t('student.home.quizLive')}</Text>
               <Text style={styles.liveDetail}>
                 {t('student.home.quizLiveDetail', { subject: data.live.subject ?? '' })}
               </Text>
             </View>
-            <ChevronRight color={colors.onAmber} size={22} />
+            <ChevronRight color={colors.onLime} size={22} />
           </Pressable>
         )}
 
-        <Card>
+        <Card ink>
           <View style={styles.rowBetween}>
-            <Text style={type.secondary}>{t('student.home.nextLesson')}</Text>
+            <Eyebrow dark>{t('student.home.nextLesson')}</Eyebrow>
             {next && <Countdown lesson={next} now={now} />}
           </View>
           {next ? (
             <>
-              <View style={{ gap: 2 }}>
-                <Text style={type.h2}>{next.subject.name}</Text>
-                <Text style={type.secondary}>
+              <View style={{ gap: 4 }}>
+                <Text style={[type.h1, { color: colors.onPrimary, fontSize: 30, lineHeight: 34 }]}>
+                  {next.subject.name}
+                </Text>
+                <Text style={[type.secondary, { color: onDark.muted }]}>
                   {next.teacher
                     ? t('student.home.lessonMeta', {
                         type: t(`lessonType.${next.type}`),
@@ -159,7 +161,9 @@ export default function HomeScreen() {
               </View>
             </>
           ) : (
-            <Text style={type.body}>{data ? t('student.home.noUpcoming') : ' '}</Text>
+            <Text style={[type.body, { color: onDark.muted }]}>
+              {data ? t('student.home.noUpcoming') : ' '}
+            </Text>
           )}
         </Card>
 
@@ -169,7 +173,7 @@ export default function HomeScreen() {
           </Text>
           <Link href="/timetable" asChild>
             <Pressable accessibilityRole="link" style={styles.link} hitSlop={6}>
-              <CalendarDays color={colors.primary} size={18} />
+              <CalendarDays color={colors.text} size={18} />
               <Text style={styles.linkText}>{t('student.home.timetable')}</Text>
             </Pressable>
           </Link>
@@ -193,7 +197,7 @@ export default function HomeScreen() {
                     </Text>
                   </View>
                   {pct !== undefined && (
-                    <Text style={[styles.pct, stat?.below && { color: colors.warning }]}>
+                    <Text style={[styles.pct, stat?.below && { color: colors.danger }]}>
                       {pct} %
                     </Text>
                   )}
@@ -209,13 +213,13 @@ export default function HomeScreen() {
               <Ring
                 pct={data.semester.percent}
                 size={88}
-                stroke={10}
+                stroke={8}
                 label={`${data.semester.percent} %`}
               >
                 <Text style={styles.ringText}>{data.semester.percent} %</Text>
               </Ring>
               <View style={{ flex: 1, gap: 4 }}>
-                <Text style={type.bodyStrong}>{t('student.home.semester')}</Text>
+                <Text style={type.h2}>{t('student.home.semester')}</Text>
                 <Text style={type.secondary}>
                   {t('student.home.semesterDetail', {
                     present: data.semester.present,
@@ -251,43 +255,62 @@ function Countdown({ lesson, now }: { lesson: TimetableLesson; now: Date }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.fact}>
-      <Text style={type.secondary}>{label}</Text>
-      <Text style={type.bodyStrong}>{value}</Text>
+      <Text style={[type.eyebrow, { color: onDark.faint }]}>{label}</Text>
+      <Text
+        style={[type.bodyStrong, { color: colors.onPrimary, fontFamily: fontFamily.monoMedium }]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: spacing.screenMobile, gap: 16 },
+  body: { padding: spacing.screenMobile, gap: 18, paddingBottom: 32 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     gap: 12,
     marginTop: 12,
+    paddingBottom: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: hairline,
   },
   streak: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.amberSoft,
+    backgroundColor: colors.lime,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: radii.pill,
   },
-  streakText: { fontFamily: fontFamily.bodySemibold, fontSize: 14, color: colors.onAmberSoft },
+  streakText: { fontFamily: fontFamily.monoMedium, fontSize: 13, color: colors.onLime },
   liveBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     minHeight: sizes.buttonMobilePrimary,
-    backgroundColor: colors.amber,
+    backgroundColor: colors.lime,
     borderRadius: radii.cardLg,
     padding: 16,
   },
-  liveTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.onAmber },
-  liveDetail: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onAmber },
+  liveDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.onLime,
+    marginHorizontal: 4,
+  },
+  liveTitle: {
+    fontFamily: fontFamily.heading,
+    fontSize: 18,
+    letterSpacing: -0.4,
+    color: colors.onLime,
+  },
+  liveDetail: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onLime },
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -295,24 +318,48 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   countdown: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 13,
-    color: colors.primary,
-    backgroundColor: colors.primarySoft,
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 12,
+    color: colors.onLime,
+    backgroundColor: colors.lime,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radii.pill,
     overflow: 'hidden',
   },
-  facts: { flexDirection: 'row', gap: 12 },
-  fact: { flex: 1, backgroundColor: colors.bg, borderRadius: radii.button, padding: 12, gap: 2 },
+  facts: { flexDirection: 'row', gap: 10 },
+  fact: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: onDark.line,
+    borderRadius: radii.card,
+    padding: 12,
+    gap: 4,
+  },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: sizes.touchMin },
-  linkText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: colors.primary },
-  list: { backgroundColor: colors.surface, borderRadius: radii.cardLg, paddingHorizontal: 16 },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
-  listDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  listTime: { fontFamily: fontFamily.heading, fontSize: 16, color: colors.text, width: 52 },
-  pct: { fontFamily: fontFamily.heading, fontSize: 16, color: colors.success },
+  linkText: {
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 15,
+    color: colors.text,
+    textDecorationLine: 'underline',
+  },
+  list: { borderTopWidth: 1, borderTopColor: colors.text },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: hairline,
+  },
+  listDivider: {},
+  listTime: { fontFamily: fontFamily.monoMedium, fontSize: 15, color: colors.text, width: 52 },
+  pct: { fontFamily: fontFamily.monoMedium, fontSize: 15, color: colors.text },
   semester: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  ringText: { fontFamily: fontFamily.heading, fontSize: 20, color: colors.text },
+  ringText: {
+    fontFamily: fontFamily.heading,
+    fontSize: 20,
+    letterSpacing: -0.6,
+    color: colors.text,
+  },
 });

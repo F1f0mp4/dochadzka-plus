@@ -16,7 +16,7 @@ import { Ring } from '@/components/Ring';
 import { Button, Card, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { loadResult, type QuizResult } from '@/lib/quiz';
-import { colors, fontFamily, radii, type } from '@/theme';
+import { colors, fontFamily, hairline, hairlineStrong, radii, type } from '@/theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -65,7 +65,12 @@ export default function ResultScreen() {
       </Text>
 
       <View style={styles.ringWrap}>
-        <Ring pct={result.scorePct} label={`${result.scorePct} %`}>
+        <Ring
+          pct={result.scorePct}
+          stroke={10}
+          color={present ? colors.limeDeep : colors.text}
+          label={`${result.scorePct} %`}
+        >
           <Text style={styles.ringText}>{result.scorePct} %</Text>
         </Ring>
         <Text style={type.bodyStrong}>
@@ -99,17 +104,17 @@ export default function ResultScreen() {
 
       <View style={styles.tiles}>
         <Tile
-          icon={<Medal color={colors.primary} size={22} />}
+          icon={<Medal color={colors.text} size={20} />}
           value={`${result.rank}.`}
           label={t('rankOf', { total: result.participants })}
         />
         <Tile
-          icon={<Star color={colors.warning} size={22} />}
+          icon={<Star color={colors.text} size={20} />}
           value={String(result.points)}
           label={t('points')}
         />
         <Tile
-          icon={<Flame color={colors.danger} size={22} />}
+          icon={<Flame color={colors.signal} size={20} />}
           value={String(result.streak)}
           label={t('streak')}
         />
@@ -117,7 +122,7 @@ export default function ResultScreen() {
 
       {result.rank <= 3 && (
         <View style={styles.podium}>
-          <Trophy color={colors.onAmber} size={28} />
+          <Trophy color={colors.onLime} size={28} />
           <View style={{ flex: 1 }}>
             <Text style={styles.podiumTitle}>{t('podium')}</Text>
             <Text style={styles.podiumHint}>{t('podiumHint')}</Text>
@@ -176,43 +181,65 @@ function Tile({ icon, value, label }: { icon: React.ReactNode; value: string; la
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${value} ${label}`}>
       {icon}
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={type.secondary}>{label}</Text>
+      <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={type.eyebrow}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   ringWrap: { alignItems: 'center', gap: 10, paddingVertical: 8 },
-  ringText: { fontFamily: fontFamily.heading, fontSize: 36, color: colors.text },
+  ringText: {
+    fontFamily: fontFamily.heading,
+    fontSize: 44,
+    letterSpacing: -1.8,
+    color: colors.text,
+  },
   outcome: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     borderRadius: radii.cardLg,
+    borderWidth: 1,
+    borderColor: hairline,
     padding: 16,
   },
-  outcomeTitle: { fontFamily: fontFamily.bodyBold, fontSize: 17 },
+  outcomeTitle: { fontFamily: fontFamily.heading, fontSize: 20, letterSpacing: -0.4 },
   tiles: { flexDirection: 'row', gap: 12 },
   tile: {
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: hairlineStrong,
     padding: 14,
-    gap: 4,
+    gap: 6,
     alignItems: 'flex-start',
   },
-  tileValue: { fontFamily: fontFamily.heading, fontSize: 24, color: colors.text },
+  tileValue: {
+    fontFamily: fontFamily.heading,
+    fontSize: 24,
+    letterSpacing: -0.8,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
   podium: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.amber,
+    backgroundColor: colors.lime,
     borderRadius: radii.cardLg,
     padding: 16,
   },
-  podiumTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.onAmber },
-  podiumHint: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onAmber },
+  podiumTitle: {
+    fontFamily: fontFamily.heading,
+    fontSize: 18,
+    letterSpacing: -0.4,
+    color: colors.onLime,
+  },
+  podiumHint: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onLime },
   badge: {
     width: 28,
     height: 28,

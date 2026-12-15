@@ -14,7 +14,7 @@ import { useFormatter, useTranslations } from 'use-intl';
 import { Card, Screen, Segmented, StatusChip } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { loadAttendance, loadSubjects, type AttendanceEntry } from '@/lib/student';
-import { colors, fontFamily, radii, sizes, type } from '@/theme';
+import { colors, fontFamily, hairlineStrong, radii, sizes, type } from '@/theme';
 
 type View_ = 'subjects' | 'calendar';
 
@@ -102,7 +102,7 @@ export function SubjectCard({
       style={[styles.subject, active && styles.subjectActive]}
     >
       <View style={styles.rowBetween}>
-        <Text style={[type.bodyStrong, { flex: 1 }]}>{stat.name}</Text>
+        <Text style={[type.h2, { flex: 1, fontSize: 19 }]}>{stat.name}</Text>
         <Text style={[styles.percent, warn && { color: colors.warning }]}>
           {empty ? '—' : `${stat.percent} %`}
         </Text>
@@ -119,7 +119,7 @@ export function SubjectCard({
             styles.fill,
             {
               width: `${stat.percent}%`,
-              backgroundColor: warn ? colors.warningBright : colors.success,
+              backgroundColor: warn ? colors.warningBright : colors.text,
             },
           ]}
         />
@@ -298,24 +298,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.cardLg,
     padding: 18,
-    gap: 10,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    gap: 12,
+    borderWidth: 1.5,
+    borderColor: hairlineStrong,
   },
-  subjectActive: { borderColor: colors.primarySoft },
-  percent: { fontFamily: fontFamily.heading, fontSize: 22, color: colors.text },
+  subjectActive: { borderColor: colors.text },
+  percent: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 18,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
   track: {
-    height: 10,
-    borderRadius: 5,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: colors.track,
     overflow: 'visible',
     justifyContent: 'center',
   },
-  fill: { height: 10, borderRadius: 5 },
+  fill: { height: 6, borderRadius: 3 },
   marker: {
     position: 'absolute',
-    width: 2,
-    height: 18,
+    width: 1.5,
+    height: 16,
     marginLeft: -1,
     backgroundColor: colors.text,
   },
@@ -328,10 +333,10 @@ const styles = StyleSheet.create({
   },
   divider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopColor: hairlineStrong,
     paddingTop: 12,
   },
-  date: { fontFamily: fontFamily.heading, fontSize: 15, color: colors.text, width: 56 },
+  date: { fontFamily: fontFamily.monoMedium, fontSize: 13, color: colors.text, width: 64 },
   iconButton: {
     minWidth: sizes.touchMin,
     minHeight: sizes.touchMin,
@@ -340,8 +345,8 @@ const styles = StyleSheet.create({
   },
   week: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center' },
-  day: { minHeight: 46, paddingVertical: 6, borderRadius: radii.button, gap: 4 },
-  today: { backgroundColor: colors.primarySoft },
+  day: { minHeight: 46, paddingVertical: 6, borderRadius: radii.pill, gap: 4 },
+  today: { backgroundColor: colors.lime },
   dayNum: { fontFamily: fontFamily.bodyMedium, fontSize: 15, color: colors.text },
   dots: { flexDirection: 'row', gap: 3, minHeight: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },

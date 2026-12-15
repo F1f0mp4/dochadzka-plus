@@ -1,7 +1,7 @@
 import { onboardingSchema } from '@dochadzka/shared/schemas';
 import { Bell } from 'lucide-react-native';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { Button, Card, Field, Notice, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -61,7 +61,18 @@ export default function OnboardingScreen() {
           {t('onboarding.notificationsTitle')}
         </Text>
         <Card>
-          <Bell color={colors.primary} size={32} />
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: colors.lime,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Bell color={colors.onLime} size={26} />
+          </View>
           <Text style={type.body}>{t('onboarding.notificationsBody')}</Text>
           <Button
             label={t('onboarding.notificationsAllow')}

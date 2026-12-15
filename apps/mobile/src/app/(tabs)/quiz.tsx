@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
-import { Button, Card, Field, Notice, Screen } from '@/components/ui';
+import { Button, Card, Eyebrow, Field, Notice, Screen } from '@/components/ui';
 import {
   findLiveSession,
   joinQuiz,
@@ -13,7 +13,7 @@ import {
   type JoinResult,
   type LiveSession,
 } from '@/lib/quiz';
-import { colors, fontFamily, radii, type } from '@/theme';
+import { colors, fontFamily, hairlineStrong, radii, type } from '@/theme';
 
 /** S3 Pripojenie — suggested live session, 6-digit code or QR scan. */
 export default function QuizScreen() {
@@ -55,13 +55,16 @@ export default function QuizScreen() {
 
   return (
     <Screen>
-      <Text style={[type.h1, { marginTop: 12 }]} accessibilityRole="header">
-        {t('join')}
-      </Text>
+      <View style={{ marginTop: 12, gap: 6 }}>
+        <Eyebrow>{t('codeLabel')}</Eyebrow>
+        <Text style={type.h1} accessibilityRole="header">
+          {t('join')}
+        </Text>
+      </View>
 
       {live ? (
         <View style={styles.liveBanner} accessibilityRole="summary">
-          <Radio color={colors.onAmber} size={22} aria-hidden />
+          <Radio color={colors.onLime} size={22} aria-hidden />
           <View style={{ flex: 1 }}>
             <Text style={styles.liveTitle}>{t('liveNow', { subject: live.subject ?? '' })}</Text>
             <Text style={styles.liveHint}>{t('liveHint')}</Text>
@@ -100,7 +103,7 @@ export default function QuizScreen() {
           onPress={() => setScanning(true)}
           style={({ pressed }) => [styles.scanButton, pressed && { opacity: 0.85 }]}
         >
-          <ScanLine color={colors.primary} size={22} aria-hidden />
+          <ScanLine color={colors.text} size={22} aria-hidden />
           <Text style={styles.scanText}>{t('scan')}</Text>
         </Pressable>
       </Card>
@@ -141,7 +144,9 @@ function Scanner({
       onRequestClose={onClose}
     >
       <SafeAreaView style={styles.scanner}>
-        <Text style={[type.h2, { color: '#FFFFFF', textAlign: 'center' }]}>{t('scanTitle')}</Text>
+        <Text style={[type.h2, { color: colors.onPrimary, textAlign: 'center' }]}>
+          {t('scanTitle')}
+        </Text>
         <View style={styles.cameraFrame}>
           {permission?.granted ? (
             <CameraView
@@ -171,14 +176,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.amber,
+    backgroundColor: colors.lime,
     borderRadius: radii.cardLg,
     padding: 16,
   },
-  liveTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.onAmber },
-  liveHint: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onAmber },
-  codeInput: {
+  liveTitle: {
     fontFamily: fontFamily.heading,
+    fontSize: 18,
+    letterSpacing: -0.4,
+    color: colors.onLime,
+  },
+  liveHint: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onLime },
+  codeInput: {
+    fontFamily: fontFamily.monoMedium,
     fontSize: 32,
     letterSpacing: 8,
     textAlign: 'center',
@@ -190,10 +200,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: radii.buttonLg,
-    backgroundColor: colors.primarySoft,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: hairlineStrong,
   },
-  scanText: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: colors.primary },
+  scanText: { fontFamily: fontFamily.bodyMedium, fontSize: 16, color: colors.text },
   scanner: {
     flex: 1,
     backgroundColor: colors.night,
@@ -207,6 +219,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.cardLg,
     overflow: 'hidden',
     backgroundColor: '#000000',
+    borderWidth: 2,
+    borderColor: colors.lime,
     justifyContent: 'center',
   },
 });
