@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { parseDay } from '@dochadzka/shared/overview';
 import { requireTeacher } from '@/lib/auth';
-import { btn, card, input } from '@/components/ui';
+import { PageHeader } from '@/components/brand';
+import { btn, card, eyebrow, input, stat } from '@/components/ui';
 import { getAttendanceOverview } from '@/server/overview';
 import { AttendanceMatrix } from './AttendanceMatrix';
 
@@ -32,22 +33,21 @@ export default async function AttendancePage({ searchParams }: PageProps<'/app/a
     locale,
   });
 
-  const label = 'mb-1.5 block text-sm font-semibold';
+  const label = `mb-1.5 block ${eyebrow}`;
   const filtered = filter.groupId || filter.from || filter.to || filter.belowOnly;
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
-      <p className="mt-2 text-text-secondary">{t('subtitle')}</p>
+      <PageHeader kicker={subject?.name ?? t('title')} title={t('title')} lead={t('subtitle')} />
 
       {!subject || !overview ? (
-        <p className={`${card} mt-6 text-text-secondary`}>{t('noSubjects')}</p>
+        <p className={`${card} text-ink-muted`}>{t('noSubjects')}</p>
       ) : (
         <>
           <form
             method="get"
             aria-label={t('filters')}
-            className={`${card} mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr] xl:items-end`}
+            className={`${card} grid gap-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr] xl:items-end`}
           >
             <div>
               <label htmlFor="f-subject" className={label}>
@@ -127,28 +127,37 @@ export default async function AttendancePage({ searchParams }: PageProps<'/app/a
             </div>
           </form>
 
-          <section aria-label={subject.name} className="mt-6 grid gap-4 md:grid-cols-3">
-            <div className={card}>
-              <p className="text-sm text-text-secondary">{t('students')}</p>
-              <p className="mt-1 font-heading text-4xl font-bold">{overview.summary.students}</p>
-              <p className="mt-1 text-sm text-text-secondary">
+          <section
+            aria-label={subject.name}
+            className="mt-6 grid gap-px overflow-hidden rounded-card-lg border border-hairline-strong bg-hairline-strong md:grid-cols-3"
+          >
+            <div className="bg-surface p-6">
+              <p className={eyebrow}>{t('students')}</p>
+              <p className={`mt-4 ${stat}`}>{overview.summary.students}</p>
+              <p className="mt-2 text-sm text-ink-muted">
                 {t('lessonCount', { count: overview.lessons.length })}
               </p>
             </div>
-            <div className={card}>
-              <p className="text-sm text-text-secondary">{t('belowCount')}</p>
-              <p
-                className={`mt-1 font-heading text-4xl font-bold ${overview.summary.below > 0 ? 'text-danger' : ''}`}
-              >
+            <div
+              className={
+                overview.summary.below > 0 ? 'on-dark bg-ink p-6 text-paper' : 'bg-surface p-6'
+              }
+            >
+              <p className={`${eyebrow} ${overview.summary.below > 0 ? 'text-paper/60' : ''}`}>
+                {t('belowCount')}
+              </p>
+              <p className={`mt-4 ${stat} ${overview.summary.below > 0 ? 'text-signal' : ''}`}>
                 {overview.summary.below}
               </p>
-              <p className="mt-1 text-sm text-text-secondary">
+              <p
+                className={`mt-2 text-sm ${overview.summary.below > 0 ? 'text-paper/65' : 'text-ink-muted'}`}
+              >
                 {t('minimum', { pct: subject.minAttendancePct })}
               </p>
             </div>
-            <div className={card}>
-              <p className="text-sm text-text-secondary">{t('average')}</p>
-              <p className="mt-1 font-heading text-4xl font-bold">
+            <div className="bg-surface p-6">
+              <p className={eyebrow}>{t('average')}</p>
+              <p className={`mt-4 ${stat}`}>
                 {overview.summary.averagePercent === null
                   ? '–'
                   : `${overview.summary.averagePercent} %`}

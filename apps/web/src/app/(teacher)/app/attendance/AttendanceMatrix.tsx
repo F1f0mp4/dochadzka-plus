@@ -7,8 +7,8 @@ import { chip } from '@/components/ui';
 import type { OverviewGroup, OverviewLesson, OverviewSubject } from '@/server/overview';
 
 const CELL: Record<AttendanceStatus, { icon: LucideIcon; className: string }> = {
-  present: { icon: Check, className: 'bg-success-soft text-success' },
-  absent: { icon: X, className: 'bg-danger-soft text-danger' },
+  present: { icon: Check, className: 'bg-ink text-lime' },
+  absent: { icon: X, className: 'border border-danger/40 bg-danger-soft text-danger' },
   excused: { icon: Minus, className: 'bg-amber-soft text-on-amber-soft' },
 };
 
@@ -54,20 +54,20 @@ export async function AttendanceMatrix({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card-lg border border-border bg-surface">
+      <div className="overflow-x-auto rounded-card-lg border border-hairline-strong bg-surface">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{t('tableLabel', { subject: subject.name })}</caption>
           <thead>
-            <tr className="border-b border-border">
+            <tr className="border-b border-ink">
               <th
                 scope="col"
-                className={`${sticky} min-w-48 px-4 py-3 text-left font-semibold text-text-secondary`}
+                className={`${sticky} min-w-48 px-4 py-3 text-left font-mono text-[11px] font-medium tracking-wider text-ink-muted uppercase`}
               >
                 {t('student')}
               </th>
               <th
                 scope="col"
-                className="min-w-40 border-r border-border px-4 py-3 text-left font-semibold text-text-secondary"
+                className="min-w-40 border-r border-hairline px-4 py-3 text-left font-mono text-[11px] font-medium tracking-wider text-ink-muted uppercase"
               >
                 {t('percent')}
               </th>
@@ -82,9 +82,9 @@ export async function AttendanceMatrix({
                         date: format.dateTime(date, { dateStyle: 'medium' }),
                       })}
                       title={l.title}
-                      className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center rounded-button px-1 text-xs text-text-secondary hover:bg-primary-soft hover:text-primary"
+                      className="inline-flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-lime hover:text-ink"
                     >
-                      <span className="font-semibold whitespace-nowrap text-text">
+                      <span className="font-medium whitespace-nowrap text-ink tabular-nums">
                         {format.dateTime(date, { day: 'numeric', month: 'numeric' })}
                       </span>
                       {showGroup && <span>{groupName.get(l.groupId)}</span>}
@@ -96,7 +96,10 @@ export async function AttendanceMatrix({
           </thead>
           <tbody>
             {overview.rows.map((r) => (
-              <tr key={r.studentId} className="border-b border-border last:border-0">
+              <tr
+                key={r.studentId}
+                className="border-b border-hairline transition-colors last:border-0 hover:bg-paper"
+              >
                 <th scope="row" className={`${sticky} px-4 py-2.5 text-left font-medium`}>
                   {r.name}
                   {showGroup && (
@@ -105,10 +108,10 @@ export async function AttendanceMatrix({
                     </span>
                   )}
                 </th>
-                <td className="border-r border-border px-4 py-2.5">
+                <td className="border-r border-hairline px-4 py-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`font-heading text-base font-bold ${r.below ? 'text-danger' : ''}`}
+                      className={`font-mono text-sm font-medium tabular-nums ${r.below ? 'text-danger' : ''}`}
                     >
                       {r.counted === 0 ? '–' : `${r.percent} %`}
                     </span>

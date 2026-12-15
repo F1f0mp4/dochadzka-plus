@@ -8,7 +8,13 @@ import { useNow, useTeacherSession } from '@/components/quiz/useTeacherSession';
 import { podiumAction } from '@/app/(teacher)/app/lessons/[id]/quiz-actions';
 import type { PodiumEntry } from '@/server/quiz';
 
-export function Projector({ initial }: { initial: TeacherSessionState }) {
+export function Projector({
+  initial,
+  subject,
+}: {
+  initial: TeacherSessionState;
+  subject?: string;
+}) {
   const t = useTranslations('teacher.projector');
   const { state, receivedAt } = useTeacherSession(initial.id, initial);
   const now = useNow();
@@ -17,17 +23,20 @@ export function Projector({ initial }: { initial: TeacherSessionState }) {
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-night text-white">
+    <main className="no-grain on-dark relative flex min-h-screen flex-col bg-ink text-paper">
+      <div aria-hidden className="l-grid-dark pointer-events-none absolute inset-0" />
       <button
         type="button"
         onClick={fullscreen}
-        className="absolute top-4 right-4 inline-flex min-h-11 items-center gap-2 rounded-button px-3 text-sm text-on-night opacity-60 hover:opacity-100 focus-visible:opacity-100"
+        className="absolute top-4 right-4 z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-paper/20 px-4 font-mono text-xs tracking-wider text-paper/70 uppercase opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
       >
         <Maximize size={18} aria-hidden="true" />
         {t('fullscreen')}
       </button>
-      <div className="mx-auto flex w-full max-w-[177.78vh] flex-1 flex-col items-center justify-center p-[4vh]">
-        {state.status === 'lobby' && <JoinScreen state={state} receivedAt={receivedAt} now={now} />}
+      <div className="relative mx-auto flex w-full max-w-[177.78vh] flex-1 flex-col items-center justify-center p-[4vh]">
+        {state.status === 'lobby' && (
+          <JoinScreen state={state} receivedAt={receivedAt} now={now} subject={subject} />
+        )}
         {state.status === 'running' && (
           <RunningScreen state={state} receivedAt={receivedAt} now={now} />
         )}
@@ -36,8 +45,10 @@ export function Projector({ initial }: { initial: TeacherSessionState }) {
             <PodiumScreen sessionId={state.id} total={state.group_size} />
           ) : (
             <div className="text-center">
-              <h1 className="font-heading text-[8vh] font-bold">{t('finished')}</h1>
-              <p className="mt-4 text-[3.5vh] text-on-night">{t('resultsSoon')}</p>
+              <h1 className="font-display text-[9vh] font-semibold tracking-[-0.04em]">
+                {t('finished')}
+              </h1>
+              <p className="mt-4 text-[3.5vh] text-paper/65">{t('resultsSoon')}</p>
             </div>
           ))}
       </div>
@@ -48,7 +59,12 @@ export function Projector({ initial }: { initial: TeacherSessionState }) {
 type ScreenProps = { state: TeacherSessionState; receivedAt: number; now: number };
 
 /** P1 — huge QR + rotating code + live join counter. */
-export function JoinScreen({ state, receivedAt, now }: ScreenProps) {
+export function JoinScreen({
+  state,
+  receivedAt,
+  now,
+  subject,
+}: ScreenProps & { subject?: string }) {
   const t = useTranslations('teacher.projector');
   const tl = useTranslations('teacher.live');
   const codeLeft = Math.ceil(
@@ -64,24 +80,33 @@ export function JoinScreen({ state, receivedAt, now }: ScreenProps) {
         />
       )}
       <div>
-        <h1 className="font-heading text-[7vh] leading-tight font-bold">{t('join')}</h1>
-        <p className="mt-[1.5vh] text-[3vh] text-on-night">{t('scanOrType')}</p>
+        <p className="flex items-center gap-[1.5vh] font-mono text-[2vh] tracking-wider text-paper/55 uppercase">
+          <span className="l-live-dot size-[1.4vh] rounded-full bg-lime" aria-hidden />
+          {subject}
+        </p>
+        <h1 className="mt-[2vh] font-display text-[8vh] leading-[0.95] font-semibold tracking-[-0.045em]">
+          {t('join')}
+        </h1>
+        <p className="mt-[1.5vh] text-[3vh] text-paper/65">{t('scanOrType')}</p>
         <p
-          className="mt-[4vh] font-heading text-[16vh] leading-none font-bold tracking-[0.08em] whitespace-nowrap text-amber tabular-nums"
+          className="mt-[4vh] font-display text-[17vh] leading-none font-semibold tracking-[0.06em] whitespace-nowrap text-lime tabular-nums"
           aria-live="polite"
         >
           {state.code ? `${state.code.slice(0, 3)} ${state.code.slice(3)}` : '—'}
         </p>
         <div
-          className="mt-[2vh] h-[1vh] w-[40vh] overflow-hidden rounded-full bg-white/15"
+          className="mt-[2vh] h-[0.8vh] w-[40vh] overflow-hidden rounded-full bg-paper/15"
           aria-hidden="true"
         >
           <div
-            className="h-full bg-amber transition-[width] duration-300 motion-reduce:transition-none"
+            className="h-full bg-lime transition-[width] duration-300 motion-reduce:transition-none"
             style={{ width: `${(codeLeft / 30) * 100}%` }}
           />
         </div>
-        <p className="mt-[5vh] font-heading text-[6vh] font-bold" aria-live="polite">
+        <p
+          className="mt-[5vh] border-t border-paper/15 pt-[3vh] font-display text-[6vh] font-semibold tracking-[-0.03em]"
+          aria-live="polite"
+        >
           {t('joined', { count: state.participants.length })}
         </p>
       </div>
@@ -101,26 +126,29 @@ export function RunningScreen({ state, receivedAt, now }: ScreenProps) {
   const seconds = Math.ceil(left / 1000);
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <p className="text-[4vh] font-semibold text-on-night">
+      <p className="font-mono text-[3vh] tracking-wider text-paper/60 uppercase">
         {t('question', { n: state.current_index + 1, total: state.total })}
       </p>
       <p
-        className={`mt-[2vh] font-heading text-[34vh] leading-none font-bold tabular-nums ${seconds <= 5 && !paused ? 'text-amber' : ''}`}
+        className={`mt-[2vh] font-display text-[36vh] leading-none font-semibold tracking-[-0.05em] tabular-nums ${seconds <= 5 && !paused ? 'text-signal' : ''}`}
         aria-live="off"
       >
         {paused ? <Pause className="inline size-[24vh]" aria-label={t('paused')} /> : seconds}
       </p>
       <div
-        className="mt-[3vh] h-[2vh] w-[70%] overflow-hidden rounded-full bg-white/15"
+        className="mt-[3vh] h-[1.4vh] w-[70%] overflow-hidden rounded-full bg-paper/15"
         aria-hidden="true"
       >
         <div
-          className="h-full rounded-full bg-amber transition-[width] duration-300 ease-linear motion-reduce:transition-none"
+          className="h-full rounded-full bg-lime transition-[width] duration-300 ease-linear motion-reduce:transition-none"
           style={{ width: `${(left / total) * 100}%` }}
         />
       </div>
-      <p className="mt-[4vh] text-[3.5vh] text-on-night">{paused ? t('paused') : t('onPhones')}</p>
-      <p className="mt-[2vh] font-heading text-[6vh] font-bold" aria-live="polite">
+      <p className="mt-[4vh] text-[3.5vh] text-paper/65">{paused ? t('paused') : t('onPhones')}</p>
+      <p
+        className="mt-[2vh] font-display text-[6vh] font-semibold tracking-[-0.03em]"
+        aria-live="polite"
+      >
         {t('answered', { answered, total: state.participants.length })}
       </p>
     </div>
@@ -153,13 +181,13 @@ export function PodiumView({
   const t = useTranslations('teacher.projector');
 
   const slots = [
-    { place: 2, height: '26vh', delay: '150ms', color: 'bg-on-night text-night' },
-    { place: 1, height: '36vh', delay: '300ms', color: 'bg-amber text-on-amber' },
-    { place: 3, height: '18vh', delay: '0ms', color: 'bg-[#E9B48A] text-night' },
+    { place: 2, height: '26vh', delay: '150ms', color: 'bg-paper text-ink' },
+    { place: 1, height: '36vh', delay: '300ms', color: 'bg-lime text-ink' },
+    { place: 3, height: '18vh', delay: '0ms', color: 'bg-paper/20 text-paper' },
   ];
   return (
     <div className="flex w-full flex-col items-center">
-      <h1 className="font-heading text-[6vh] font-bold">{t('top3')}</h1>
+      <h1 className="font-display text-[7vh] font-semibold tracking-[-0.04em]">{t('top3')}</h1>
       <ol className="mt-[5vh] flex items-end gap-[3vh]">
         {slots.map((slot) => {
           const entry = podium[slot.place - 1];
@@ -175,21 +203,21 @@ export function PodiumView({
               {entry && (
                 <>
                   <span
-                    className="flex size-[12vh] items-center justify-center rounded-full bg-white/15 font-heading text-[4.5vh] font-bold"
+                    className="flex size-[12vh] items-center justify-center rounded-full border border-paper/25 font-display text-[4.5vh] font-semibold"
                     aria-hidden="true"
                   >
                     {entry.initials}
                   </span>
-                  <span className="mt-[1.5vh] max-w-full truncate font-heading text-[4.5vh] font-bold">
+                  <span className="mt-[1.5vh] max-w-full truncate font-display text-[4.5vh] font-semibold tracking-[-0.03em]">
                     {entry.name}
                   </span>
-                  <span className="text-[3vh] text-on-night">
+                  <span className="font-mono text-[2.6vh] text-paper/65 tabular-nums">
                     {entry.scorePct} % · {t('points', { points: entry.points })}
                   </span>
                 </>
               )}
               <span
-                className={`mt-[2vh] flex w-full items-start justify-center rounded-t-[2vh] pt-[2vh] font-heading text-[9vh] font-bold ${slot.color}`}
+                className={`mt-[2vh] flex w-full items-start justify-center rounded-t-[2vh] pt-[2vh] font-display text-[10vh] font-semibold ${slot.color}`}
                 style={{ height: slot.height }}
               >
                 {entry ? entry.rank : slot.place}
@@ -198,7 +226,7 @@ export function PodiumView({
           );
         })}
       </ol>
-      <p className="mt-[5vh] text-[3.5vh] text-on-night">
+      <p className="mt-[5vh] text-[3.5vh] text-paper/70">
         {t('gotAttendance', { present, total })}
       </p>
     </div>

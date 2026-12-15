@@ -124,7 +124,10 @@ export function LoginForm({ next, ssoAvailable }: { next: string; ssoAvailable: 
 
   return (
     <div className="mt-6 space-y-6">
-      <div role="radiogroup" className="flex gap-1 rounded-button bg-bg p-1">
+      <div
+        role="radiogroup"
+        className="flex gap-1 rounded-full border border-hairline-strong p-0.5"
+      >
         {(['password', 'code'] as const).map((m) => (
           <button
             key={m}
@@ -132,8 +135,8 @@ export function LoginForm({ next, ssoAvailable }: { next: string; ssoAvailable: 
             role="radio"
             aria-checked={mode === m}
             onClick={() => switchMode(m)}
-            className={`min-h-10 flex-1 rounded-button text-sm font-semibold ${
-              mode === m ? 'bg-surface text-text shadow-sm' : 'text-text-secondary hover:text-text'
+            className={`min-h-10 flex-1 rounded-full text-sm font-medium transition-colors duration-200 ${
+              mode === m ? 'bg-ink text-paper' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {m === 'password' ? t('auth.modePassword') : t('auth.modeCode')}
@@ -144,7 +147,7 @@ export function LoginForm({ next, ssoAvailable }: { next: string; ssoAvailable: 
       {notice && (
         <p
           role="status"
-          className="rounded-button bg-success-soft px-3 py-3 text-sm font-medium text-success"
+          className="rounded-card border border-success/25 bg-success-soft px-3 py-3 text-sm font-medium text-success"
         >
           {notice}
         </p>
@@ -215,7 +218,7 @@ export function LoginForm({ next, ssoAvailable }: { next: string; ssoAvailable: 
             autoComplete="one-time-code"
             maxLength={10}
             required
-            className={`${input} font-heading text-2xl tracking-[0.4em]`}
+            className={`${input} font-mono text-2xl tracking-[0.4em]`}
             aria-describedby={describedBy}
           />
           {errorBox}

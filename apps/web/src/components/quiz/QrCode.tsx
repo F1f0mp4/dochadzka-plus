@@ -27,7 +27,7 @@ export function QrCode({
       type: 'svg',
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: '#12131A', light: '#FFFFFF' },
+      color: { dark: '#111216', light: '#FDFCF9' },
     })
       .then((s) => alive && setSvg(s))
       .catch(() => alive && setSvg(null));
@@ -39,7 +39,7 @@ export function QrCode({
     <div
       role="img"
       aria-label={label}
-      className={`aspect-square bg-white [&>svg]:h-full [&>svg]:w-full ${className ?? ''}`}
+      className={`aspect-square bg-surface [&>svg]:h-full [&>svg]:w-full ${className ?? ''}`}
       // SVG markup generated locally by the qrcode library from a 6-digit code.
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />

@@ -19,6 +19,12 @@ import { useGenerationMessage } from '../useGenerationMessage';
 import { QuestionForm } from './QuestionForm';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+const TILE = [
+  'bg-answer-a text-ink',
+  'bg-answer-b text-white',
+  'bg-answer-c text-white',
+  'bg-answer-d text-white',
+];
 const DIFFICULTY_CHIP = { easy: chip.success, medium: chip.warning, hard: chip.danger } as const;
 
 export function QuestionCard({
@@ -62,17 +68,16 @@ export function QuestionCard({
 
   const SourceIcon = q.source === 'slide' ? Presentation : q.source === 'recording' ? Mic : UserPen;
   const options = q.type === 'true_false' ? [t('form.trueLabel'), t('form.falseLabel')] : q.options;
-  const label = (i: number) =>
-    q.type === 'true_false' ? options[i] : `${LETTERS[i]} · ${options[i]}`;
+  const tf = q.type === 'true_false';
 
   return (
     <article
       aria-labelledby={`q-${q.id}`}
       aria-busy={pending}
-      className={`${card} ${q.approved ? 'border-success/40' : ''} ${pending ? 'opacity-60' : ''}`}
+      className={`${card} ${q.approved ? 'border-success/50' : ''} ${pending ? 'opacity-60' : ''}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-heading text-sm font-bold text-text-secondary">
+        <span className="mr-1 font-mono text-[11px] font-medium tracking-wider text-ink-muted uppercase">
           {t('number', { n: index + 1 })}
         </span>
         <span className={chip.primary}>
@@ -141,23 +146,37 @@ export function QuestionCard({
         </div>
       </div>
 
-      <h2 id={`q-${q.id}`} className="mt-3 text-lg font-semibold">
+      <h2
+        id={`q-${q.id}`}
+        className="mt-4 font-display text-xl leading-snug font-semibold tracking-[-0.02em]"
+      >
         {q.text}
       </h2>
 
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {options.map((_, i) => {
           const correct = i === q.correct_index;
           return (
             <li
               key={i}
-              className={`flex min-h-11 items-center justify-between gap-2 rounded-button border px-3 py-2 text-sm ${
+              className={`flex min-h-12 items-center gap-3 rounded-xl border px-2.5 py-2 text-sm ${
                 correct
-                  ? 'border-success bg-success-soft font-semibold text-success'
-                  : 'border-border'
+                  ? 'border-success bg-success-soft font-medium text-success'
+                  : 'border-hairline-strong'
               }`}
             >
-              <span>{label(i)}</span>
+              {!tf && (
+                <span
+                  aria-hidden
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ${TILE[i]}`}
+                >
+                  {LETTERS[i]}
+                </span>
+              )}
+              <span className="flex-1">
+                {!tf && <span className="sr-only">{LETTERS[i]} · </span>}
+                {options[i]}
+              </span>
               {correct && (
                 <>
                   <Check size={16} aria-hidden="true" />

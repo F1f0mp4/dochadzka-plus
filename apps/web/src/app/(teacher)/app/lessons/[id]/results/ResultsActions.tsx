@@ -24,7 +24,7 @@ export function ResultsActions({
     <div className="flex flex-wrap gap-2">
       <button
         type="button"
-        className={btn.secondary}
+        className={btn.lime}
         disabled={pending}
         onClick={() =>
           start(async () => {

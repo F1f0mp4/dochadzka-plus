@@ -63,7 +63,7 @@ export function QuestionForm({
   return (
     <form
       onSubmit={submit}
-      className={`${card} space-y-4 border-primary`}
+      className={`${card} space-y-4 border-ink shadow-[0_24px_48px_-28px_rgb(17_18_22/0.45)]`}
       aria-label={t(questionId ? 'edit' : 'addOwn')}
     >
       <div className="grid gap-3 sm:grid-cols-2">

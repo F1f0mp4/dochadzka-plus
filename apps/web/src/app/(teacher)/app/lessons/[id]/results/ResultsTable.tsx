@@ -45,37 +45,50 @@ export function ResultsTable({
         {failedName ? t('overrideFailed', { name: failedName }) : ''}
       </p>
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <thead className="border-b border-border text-text-secondary">
+        <thead className="border-b border-ink font-mono text-[11px] tracking-wider text-ink-muted uppercase">
           <tr>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('rank')}
             </th>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('student')}
             </th>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('score')}
             </th>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('time')}
             </th>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('status')}
             </th>
-            <th scope="col" className="px-5 py-3 font-medium">
+            <th scope="col" className="px-5 py-3.5 font-medium">
               {t('change')}
             </th>
           </tr>
         </thead>
         <tbody>
           {optimistic.map((r) => (
-            <tr key={r.userId} className="border-b border-border last:border-0">
-              <td className="px-5 py-3 font-heading font-semibold">{r.rank ?? '—'}</td>
+            <tr
+              key={r.userId}
+              className="border-b border-hairline transition-colors last:border-0 hover:bg-paper"
+            >
+              <td className="px-5 py-3">
+                {r.rank !== null && r.rank <= 3 ? (
+                  <span className="inline-flex size-7 items-center justify-center rounded-full bg-lime font-display text-sm font-bold text-ink">
+                    {r.rank}
+                  </span>
+                ) : (
+                  <span className="px-2 font-mono text-ink-muted tabular-nums">
+                    {r.rank ?? '—'}
+                  </span>
+                )}
+              </td>
               <td className="px-5 py-3 font-medium">{r.fullName}</td>
               <td className="px-5 py-3">
                 {r.joined ? (
                   <>
-                    <span className="font-semibold">{r.scorePct} %</span>{' '}
+                    <span className="font-mono font-medium tabular-nums">{r.scorePct} %</span>{' '}
                     <span className="text-text-secondary">
                       ({r.correct}/{r.total})
                     </span>
@@ -84,7 +97,7 @@ export function ResultsTable({
                   <span className="text-text-secondary">{t('notJoined')}</span>
                 )}
               </td>
-              <td className="px-5 py-3 tabular-nums">
+              <td className="px-5 py-3 font-mono text-ink-muted tabular-nums">
                 {r.totalMs === null ? '—' : formatDuration(r.totalMs)}
               </td>
               <td className="px-5 py-3">
@@ -96,7 +109,7 @@ export function ResultsTable({
               <td className="px-5 py-2">
                 <select
                   aria-label={t('changeLabel', { name: r.fullName })}
-                  className="min-h-11 rounded-button border border-input-border bg-surface px-2"
+                  className="min-h-10 rounded-full border border-hairline-strong bg-surface px-3 text-sm transition-colors hover:border-ink disabled:opacity-60"
                   value={r.status ?? 'absent'}
                   disabled={locked}
                   onChange={(e) => {

@@ -48,7 +48,7 @@ export default async function PreparePage({ params }: PageProps<'/app/lessons/[i
       {lesson.locked && (
         <p
           role="status"
-          className="mb-6 rounded-button bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
+          className="mb-6 rounded-card border border-amber/40 bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
         >
           {t('locked')}
         </p>

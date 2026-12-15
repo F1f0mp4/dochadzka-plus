@@ -20,22 +20,26 @@ export function SidebarNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t('today')} className="flex gap-1 overflow-x-auto md:flex-col">
-      {ITEMS.map(({ href, key, icon: Icon }) => {
+    <nav aria-label={t('today')} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:flex-col">
+      {ITEMS.map(({ href, key, icon: Icon }, i) => {
         const active = href === '/app' ? pathname === '/app' : pathname.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-button px-3 text-sm font-semibold whitespace-nowrap ${
-              active
-                ? 'bg-primary-soft text-primary'
-                : 'text-text-secondary hover:bg-bg hover:text-text'
+            className={`group flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
+              active ? 'bg-paper text-ink' : 'text-paper/70 hover:bg-paper/10 hover:text-paper'
             }`}
           >
-            <Icon size={20} aria-hidden="true" />
-            {t(key)}
+            <Icon size={18} aria-hidden="true" />
+            <span className="flex-1">{t(key)}</span>
+            <span
+              aria-hidden
+              className={`hidden font-mono text-[10px] tracking-wider md:inline ${active ? 'text-ink-muted' : 'text-paper/35'}`}
+            >
+              {String(i + 1).padStart(2, '0')}
+            </span>
           </Link>
         );
       })}
