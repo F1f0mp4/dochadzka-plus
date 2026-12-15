@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFormatter, useTranslations } from 'use-intl';
 import { loadLessons, type TimetableLesson } from '@/lib/student';
-import { colors, fontFamily, radii, sizes, spacing, type } from '@/theme';
+import { colors, fontFamily, hairlineStrong, onDark, radii, sizes, spacing, type } from '@/theme';
 
 /** S7 Rozvrh — week view of all lessons, Monday to Sunday. */
 export default function TimetableScreen() {
@@ -67,7 +67,7 @@ export default function TimetableScreen() {
           onPress={() => go(-1)}
           style={styles.iconButton}
         >
-          <ChevronLeft color={colors.primary} size={22} />
+          <ChevronLeft color={colors.text} size={22} />
         </Pressable>
         <Text style={type.bodyStrong} accessibilityLiveRegion="polite">
           {t('week', {
@@ -81,7 +81,7 @@ export default function TimetableScreen() {
           onPress={() => go(1)}
           style={styles.iconButton}
         >
-          <ChevronRight color={colors.primary} size={22} />
+          <ChevronRight color={colors.text} size={22} />
         </Pressable>
       </View>
       {lessons === null ? (
@@ -94,7 +94,7 @@ export default function TimetableScreen() {
             return (
               <View key={dayKey(d)} style={{ gap: 8 }}>
                 <Text
-                  style={[styles.dayTitle, isToday && { color: colors.primary }]}
+                  style={[styles.dayTitle, isToday && { color: colors.text }]}
                   accessibilityRole="header"
                 >
                   {format.dateTime(d, { weekday: 'long', day: 'numeric', month: 'numeric' })}
@@ -106,16 +106,24 @@ export default function TimetableScreen() {
                   items.map((l) => (
                     <View key={l.id} style={[styles.lesson, isToday && styles.lessonToday]}>
                       <View style={styles.time}>
-                        <Text style={styles.timeText}>
+                        <Text style={[styles.timeText, isToday && { color: colors.lime }]}>
                           {format.dateTime(new Date(l.startsAt), { timeStyle: 'short' })}
                         </Text>
-                        <Text style={type.secondary}>
+                        <Text style={[type.mono, isToday && { color: onDark.faint }]}>
                           {format.dateTime(new Date(l.endsAt), { timeStyle: 'short' })}
                         </Text>
                       </View>
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={type.bodyStrong}>{l.subject.name}</Text>
-                        <Text style={type.secondary}>
+                        <Text
+                          style={[
+                            type.h2,
+                            { fontSize: 18 },
+                            isToday && { color: colors.onPrimary },
+                          ]}
+                        >
+                          {l.subject.name}
+                        </Text>
+                        <Text style={[type.secondary, isToday && { color: onDark.muted }]}>
                           {tl(l.type)} · {l.room}
                           {l.teacher ? ` · ${l.teacher}` : ''}
                         </Text>
@@ -147,25 +155,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginHorizontal: spacing.screenMobile,
     marginTop: 8,
-    backgroundColor: colors.surface,
-    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: hairlineStrong,
+    borderRadius: radii.pill,
     paddingHorizontal: 4,
   },
-  body: { padding: spacing.screenMobile, gap: 20 },
+  body: { padding: spacing.screenMobile, gap: 22 },
   dayTitle: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 15,
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 11,
+    letterSpacing: 0.9,
     color: colors.textSecondary,
-    textTransform: 'capitalize',
+    textTransform: 'uppercase',
   },
   lesson: {
     flexDirection: 'row',
     gap: 14,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: hairlineStrong,
     padding: 14,
   },
-  lessonToday: { borderLeftWidth: 4, borderLeftColor: colors.primary },
+  lessonToday: { backgroundColor: colors.night, borderColor: colors.night },
   time: { width: 52, gap: 2 },
-  timeText: { fontFamily: fontFamily.heading, fontSize: 16, color: colors.text },
+  timeText: { fontFamily: fontFamily.monoMedium, fontSize: 15, color: colors.text },
 });

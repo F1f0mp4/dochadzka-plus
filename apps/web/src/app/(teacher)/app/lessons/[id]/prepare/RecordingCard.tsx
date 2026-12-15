@@ -273,7 +273,7 @@ export function RecordingCard({
   return (
     <section aria-labelledby="recording-title" className={card}>
       <div className="flex items-center justify-between gap-2">
-        <h2 id="recording-title" className="text-lg font-semibold">
+        <h2 id="recording-title" className="font-display text-xl font-semibold">
           {t('title')}
         </h2>
         {state === 'recording' ? (
@@ -291,10 +291,10 @@ export function RecordingCard({
 
       <p className="mt-2 text-sm text-text-secondary">{t('intro')}</p>
 
-      <div className="mt-4 rounded-card bg-bg p-4">
+      <div className="on-dark mt-4 rounded-card bg-ink p-4 text-paper">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p
-            className="font-heading text-3xl font-semibold tabular-nums"
+            className="font-mono text-4xl font-medium tracking-tight tabular-nums"
             aria-live="off"
             aria-label={t('total', { time: formatClock(shownTotal) })}
           >
@@ -302,7 +302,7 @@ export function RecordingCard({
           </p>
           <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
             {state === 'idle' && (
-              <button type="button" className={btn.primary} onClick={() => void start()}>
+              <button type="button" className={btn.lime} onClick={() => void start()}>
                 <Mic size={18} aria-hidden="true" />
                 {totalSec > 0 ? t('continue') : t('start')}
               </button>
@@ -320,7 +320,7 @@ export function RecordingCard({
               </button>
             )}
             {busy && (
-              <button type="button" className={btn.primary} onClick={stop}>
+              <button type="button" className={btn.lime} onClick={stop}>
                 <Square size={16} aria-hidden="true" />
                 {t('stop')}
               </button>
@@ -333,14 +333,16 @@ export function RecordingCard({
           height={48}
           role="img"
           aria-label={t('level')}
-          className={`mt-3 h-12 w-full text-primary ${busy ? '' : 'hidden'}`}
+          className={`mt-3 h-12 w-full text-lime ${busy ? '' : 'hidden'}`}
         />
       </div>
 
       <div className="mt-4">
-        <h3 className="text-sm font-semibold">{t('transcript')}</h3>
+        <h3 className="font-mono text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+          {t('transcript')}
+        </h3>
         <div
-          className="mt-2 max-h-56 space-y-2 overflow-y-auto rounded-button border border-border p-3 text-sm"
+          className="mt-2 max-h-56 space-y-2 overflow-y-auto rounded-xl border border-hairline-strong bg-paper p-3 text-sm"
           aria-live="polite"
         >
           {transcript.length === 0 && pending.length === 0 && processing.length === 0 ? (
@@ -348,7 +350,7 @@ export function RecordingCard({
           ) : (
             transcript.map((c, i) => (
               <p key={`${c.ref}-${i}`}>
-                <span className="mr-2 font-semibold text-primary tabular-nums">{c.ref}</span>
+                <span className="mr-2 font-mono text-xs text-ink-muted tabular-nums">{c.ref}</span>
                 {c.text}
               </p>
             ))

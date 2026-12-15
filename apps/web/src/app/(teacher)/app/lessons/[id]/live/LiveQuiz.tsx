@@ -7,7 +7,7 @@ import { remainingMs, type TeacherSessionState } from '@dochadzka/shared/schemas
 import { formatDuration } from '@dochadzka/shared/results';
 import { joinLink, QrCode } from '@/components/quiz/QrCode';
 import { useNow, useTeacherSession } from '@/components/quiz/useTeacherSession';
-import { btn, card, chip } from '@/components/ui';
+import { btn, card, cardInk, chip } from '@/components/ui';
 import { controlAction } from '../quiz-actions';
 import type { SessionAction } from '@/server/quiz';
 
@@ -41,7 +41,7 @@ export function LiveQuiz({
       {offline && (
         <p
           role="status"
-          className="rounded-button bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
+          className="rounded-card border border-amber/40 bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
         >
           {t('connection')}
         </p>
@@ -51,7 +51,7 @@ export function LiveQuiz({
         {state.status === 'lobby' && (
           <button
             type="button"
-            className={btn.primary}
+            className={btn.lime}
             disabled={pending}
             onClick={() => act('start')}
           >
@@ -95,7 +95,7 @@ export function LiveQuiz({
         {live && (
           <button
             type="button"
-            className={`${btn.secondary} text-danger`}
+            className={`${btn.secondary} text-danger hover:border-danger`}
             disabled={pending}
             onClick={() => window.confirm(t('finishConfirm')) && act('finish')}
           >
@@ -117,31 +117,40 @@ export function LiveQuiz({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="code-title"
-          className={`${card} flex flex-col items-center gap-4 text-center`}
+          className={`${live && state.code ? `${cardInk} l-grid-dark` : card} flex flex-col items-center gap-5 text-center`}
         >
           {live && state.code ? (
             <>
-              <h2 id="code-title" className="text-sm font-semibold text-text-secondary uppercase">
+              <h2
+                id="code-title"
+                className="font-mono text-[11px] font-medium tracking-wider text-paper/60 uppercase"
+              >
                 {t('joinCode')}
               </h2>
               <p
-                className="font-heading text-6xl font-bold tracking-widest tabular-nums"
+                className="font-display text-7xl leading-none font-semibold tracking-[0.06em] text-lime tabular-nums"
                 aria-live="polite"
               >
                 {state.code.slice(0, 3)} {state.code.slice(3)}
               </p>
+              <div className="h-1 w-40 overflow-hidden rounded-full bg-paper/15" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-lime transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{ width: `${(codeLeft / 30) * 100}%` }}
+                />
+              </div>
               <QrCode
                 value={joinLink(state.code)}
                 label={t('qrLabel')}
-                className="w-56 rounded-card p-2"
+                className="w-56 rounded-card p-3"
               />
-              <p className="text-sm text-text-secondary">
+              <p className="font-mono text-xs text-paper/60 tabular-nums">
                 {t('codeRotates', { seconds: codeLeft })}
               </p>
             </>
           ) : (
             <>
-              <h2 id="code-title" className="font-heading text-2xl font-bold">
+              <h2 id="code-title" className="font-display text-3xl font-semibold">
                 {t('finished')}
               </h2>
               {state.results_ready ? (
@@ -159,7 +168,7 @@ export function LiveQuiz({
 
         <section aria-labelledby="status-title" className={`${card} space-y-4`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="status-title" className="font-heading text-2xl font-bold">
+            <h2 id="status-title" className="font-display text-3xl font-semibold">
               {state.status === 'lobby'
                 ? t('lobby')
                 : state.status === 'running'
@@ -168,7 +177,7 @@ export function LiveQuiz({
             </h2>
             {state.status === 'running' && (
               <span
-                className={`font-heading text-3xl font-bold tabular-nums ${left < 5000 && !paused ? 'text-danger' : ''}`}
+                className={`font-mono text-3xl font-medium tabular-nums ${left < 5000 && !paused ? 'text-signal' : ''}`}
               >
                 {paused ? t('paused') : formatDuration(left)}
               </span>
@@ -179,13 +188,13 @@ export function LiveQuiz({
               {t('answered', { answered: answeredNow, total: state.participants.length })}
             </p>
           )}
-          <p className="font-semibold">
+          <p className="font-display text-lg font-semibold">
             {t('joined', { joined: state.participants.length, total: state.group_size })}
           </p>
           {state.flags > 0 && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-button bg-danger-soft px-3 py-2 text-sm text-danger"
+              className="flex items-start gap-2 rounded-card border border-danger/25 bg-danger-soft px-3 py-2 text-sm text-danger"
             >
               <AlertTriangle size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
               {t('flags', { count: state.flags })}
@@ -215,7 +224,7 @@ export function LiveQuiz({
             </ul>
           )}
           {live && (
-            <label className="flex items-start gap-3 border-t border-border pt-4 text-sm">
+            <label className="flex items-start gap-3 border-t border-hairline pt-4 text-sm">
               <input
                 type="checkbox"
                 className="mt-0.5 size-5 accent-primary"
@@ -234,7 +243,7 @@ export function LiveQuiz({
 
       {state.status !== 'lobby' && (
         <section aria-labelledby="perq-title" className={card}>
-          <h2 id="perq-title" className="mb-4 text-lg font-semibold">
+          <h2 id="perq-title" className="mb-5 font-display text-xl font-semibold">
             {t('perQuestion')}
           </h2>
           <ol className="space-y-3">
@@ -245,20 +254,19 @@ export function LiveQuiz({
                   key={q.question_id}
                   className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 text-sm"
                 >
-                  <span className="font-heading font-semibold">Q{q.position + 1}</span>
-                  <div className="h-3 overflow-hidden rounded-full bg-track" aria-hidden="true">
+                  <span className="font-mono text-xs text-ink-muted">
+                    Q{String(q.position + 1).padStart(2, '0')}
+                  </span>
+                  <div className="h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
                     <div className="flex h-full">
+                      <div className="bg-ink" style={{ width: `${(q.correct / total) * 100}%` }} />
                       <div
-                        className="bg-success"
-                        style={{ width: `${(q.correct / total) * 100}%` }}
-                      />
-                      <div
-                        className="bg-primary/40"
+                        className="bg-ink/25"
                         style={{ width: `${((q.answered - q.correct) / total) * 100}%` }}
                       />
                     </div>
                   </div>
-                  <span className="text-text-secondary">
+                  <span className="font-mono text-xs text-ink-muted tabular-nums">
                     {t('perQuestionValue', { answered: q.answered, correct: q.correct })}
                   </span>
                 </li>

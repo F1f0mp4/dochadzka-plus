@@ -31,14 +31,14 @@ export default async function ReviewPage({ params }: PageProps<'/app/lessons/[id
   return (
     <div className="mx-auto max-w-4xl">
       <LessonHeader lesson={lesson} title={t('title')} />
-      <p className="-mt-6 mb-6 text-text-secondary">
+      <p className="-mt-6 mb-8 text-ink-muted">
         {lesson.title} · {t('summary', { count: questions.length, minutes })}
       </p>
 
       {lesson.locked && (
         <p
           role="status"
-          className="mb-6 rounded-button bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
+          className="mb-6 rounded-card border border-amber/40 bg-amber-soft px-4 py-3 text-sm text-on-amber-soft"
         >
           {(await getTranslations('teacher.prepare'))('locked')}
         </p>

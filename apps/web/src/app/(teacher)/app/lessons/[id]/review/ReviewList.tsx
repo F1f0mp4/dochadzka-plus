@@ -36,7 +36,7 @@ export function ReviewList({
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="sticky top-0 z-10 -mx-2 mb-6 flex flex-wrap items-center gap-2 border-b border-hairline bg-paper/85 px-2 py-3 backdrop-blur-md">
         <button
           type="button"
           className={btn.secondary}
@@ -46,7 +46,10 @@ export function ReviewList({
           <Plus size={18} aria-hidden="true" />
           {t('addOwn')}
         </button>
-        <span className="mr-auto text-sm text-text-secondary" aria-live="polite">
+        <span
+          className="mr-auto font-mono text-xs tracking-wider text-ink-muted uppercase tabular-nums"
+          aria-live="polite"
+        >
           {t('approvedCount', { approved, total: questions.length })}
         </span>
         <button

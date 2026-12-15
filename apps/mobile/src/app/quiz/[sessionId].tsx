@@ -46,7 +46,7 @@ export default function QuizSession() {
         <ActivityIndicator color={colors.onNight} size="large" style={{ flex: 1 }} />
       ) : state.status === 'lobby' ? (
         <Centered
-          icon={<CircleCheck color={colors.amber} size={48} />}
+          icon={<CircleCheck color={colors.lime} size={48} />}
           title={t('joinedTitle')}
           hint={t('waitingHint')}
         />
@@ -98,8 +98,8 @@ function Header({ state, receivedAt }: { state: StudentQuizState; receivedAt: nu
           {t('question', { n: state.current_index + 1, total: state.total })}
         </Text>
         <View style={styles.timer} accessibilityLabel={t('secondsLeft', { seconds })}>
-          <Clock color={seconds <= 5 ? colors.amber : colors.onNight} size={18} />
-          <Text style={[styles.timerText, seconds <= 5 && { color: colors.amber }]}>
+          <Clock color={seconds <= 5 ? colors.signal : colors.onNight} size={18} />
+          <Text style={[styles.timerText, seconds <= 5 && { color: colors.signal }]}>
             {seconds} s
           </Text>
         </View>
@@ -184,10 +184,10 @@ function Question({
                 styles.answer,
                 { backgroundColor: answerColors[i] },
                 selected && styles.answerSelected,
-                pressed && { opacity: 0.9 },
+                pressed && { transform: [{ scale: 0.985 }] },
               ]}
             >
-              <View style={[styles.letter, { borderColor: onAnswerColors[i] }]}>
+              <View style={[styles.letter, { backgroundColor: `${onAnswerColors[i]}26` }]}>
                 <Text style={[styles.letterText, { color: onAnswerColors[i] }]}>{LETTERS[i]}</Text>
               </View>
               <Text style={[styles.answerText, { color: onAnswerColors[i] }]}>{text}</Text>
@@ -209,11 +209,11 @@ function Question({
         style={({ pressed }) => [
           styles.confirm,
           (choice === null || sending) && { opacity: 0.5 },
-          pressed && { opacity: 0.85 },
+          pressed && { transform: [{ scale: 0.98 }] },
         ]}
       >
         {sending ? (
-          <ActivityIndicator color={colors.onAmber} />
+          <ActivityIndicator color={colors.onLime} />
         ) : (
           <Text style={styles.confirmText}>{t('confirm')}</Text>
         )}
@@ -229,7 +229,7 @@ function Waiting({ state, receivedAt }: { state: StudentQuizState; receivedAt: n
     <View style={styles.body}>
       <Header state={state} receivedAt={receivedAt} />
       <Centered
-        icon={<CircleCheck color={colors.amber} size={48} />}
+        icon={<CircleCheck color={colors.lime} size={48} />}
         title={t('sent')}
         hint={t('sentHint')}
       />
@@ -250,8 +250,9 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   centeredTitle: {
     fontFamily: fontFamily.heading,
-    fontSize: 26,
-    color: '#FFFFFF',
+    fontSize: 28,
+    letterSpacing: -0.8,
+    color: colors.onPrimary,
     textAlign: 'center',
   },
   centeredHint: {
@@ -261,21 +262,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  counter: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: colors.onNight },
+  counter: {
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 13,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: colors.onNight,
+  },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   timerText: {
-    fontFamily: fontFamily.heading,
+    fontFamily: fontFamily.monoMedium,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontVariant: ['tabular-nums'],
   },
   track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(247,246,242,0.15)',
     overflow: 'hidden',
   },
-  trackFill: { height: '100%', borderRadius: 4, backgroundColor: colors.amber },
+  trackFill: { height: '100%', borderRadius: 3, backgroundColor: colors.lime },
   questionCard: {
     backgroundColor: colors.surface,
     borderRadius: radii.cardLg,
@@ -285,9 +292,11 @@ const styles = StyleSheet.create({
   sourceChip: {
     alignSelf: 'flex-start',
     backgroundColor: colors.primarySoft,
-    color: colors.primary,
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 12,
+    color: colors.text,
+    fontFamily: fontFamily.monoMedium,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -295,8 +304,9 @@ const styles = StyleSheet.create({
   },
   questionText: {
     fontFamily: fontFamily.heading,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.6,
     color: colors.text,
   },
   answer: {
@@ -310,31 +320,30 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: 'transparent',
   },
-  answerSelected: { borderColor: '#FFFFFF' },
+  answerSelected: { borderColor: colors.lime },
   letter: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  letterText: { fontFamily: fontFamily.heading, fontSize: 18 },
+  letterText: { fontFamily: fontFamily.headingBold, fontSize: 18 },
   // ≥ 19 px bold = WCAG "large text", see onAnswerColors.
   answerText: { flex: 1, fontFamily: fontFamily.bodyBold, fontSize: 19, lineHeight: 24 },
   error: {
     fontFamily: fontFamily.bodySemibold,
     fontSize: 15,
-    color: colors.amber,
+    color: colors.signal,
     textAlign: 'center',
   },
   confirm: {
     minHeight: sizes.buttonMobilePrimary,
-    borderRadius: radii.buttonLg,
-    backgroundColor: colors.amber,
+    borderRadius: radii.pill,
+    backgroundColor: colors.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  confirmText: { fontFamily: fontFamily.bodyBold, fontSize: 17, color: colors.onAmber },
+  confirmText: { fontFamily: fontFamily.bodySemibold, fontSize: 17, color: colors.onLime },
   note: { fontFamily: fontFamily.body, fontSize: 14, color: colors.onNight, textAlign: 'center' },
 });

@@ -1,9 +1,26 @@
 @import 'tailwindcss';
 @import '@dochadzka/ui/theme.css';
 
+/*
+ * One editorial look everywhere: warm paper, deep ink, one acid-lime accent (tokens in
+ * @dochadzka/ui). Bricolage Grotesque for display, Geist for body, Geist Mono for numbers/labels.
+ */
+@theme {
+  --color-paper: #f7f6f2;
+  --color-paper-deep: #efede6;
+  --color-ink: #111216;
+  --color-ink-soft: #2a2b31;
+  --color-ink-muted: #56575e;
+  --color-hairline: rgb(17 18 22 / 0.1);
+  --color-hairline-strong: rgb(17 18 22 / 0.18);
+}
+
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -14,15 +31,25 @@
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-heading);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-lime);
   }
 }
 
@@ -50,67 +77,21 @@
   }
 }
 
-/* ───────────────────────── Landing page (marketing only) ─────────────────────────
- * The landing page has its own editorial look: warm paper, deep ink, one acid-lime accent.
- * Everything is scoped under .landing, so the teacher app keeps its tokens. Inside .landing the
- * shared tokens are remapped too, so shared primitives (buttons, inputs, the pilot form) follow.
- */
-@theme {
-  --color-paper: #f7f6f2;
-  --color-paper-deep: #efede6;
-  --color-ink: #111216;
-  --color-ink-soft: #2a2b31;
-  --color-ink-muted: #56575e;
-  --color-hairline: rgb(17 18 22 / 0.1);
-  --color-hairline-strong: rgb(17 18 22 / 0.18);
-  --color-lime: #d4ff3a;
-  --color-lime-deep: #b8e61a;
-  --color-signal: #ff5a1f;
-}
-
-@theme inline {
-  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
-  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-}
-
+/* Landing page: its own wider rhythm on top of the shared look. */
 .landing {
-  --color-bg: var(--color-paper);
-  --color-surface: #fdfcf9;
-  --color-border: var(--color-hairline);
-  --color-input-border: var(--color-hairline-strong);
-  --color-text: var(--color-ink);
-  --color-text-secondary: var(--color-ink-muted);
-  --color-primary: var(--color-ink);
-  --color-primary-hover: #000;
-  --color-primary-soft: var(--color-paper-deep);
-  --color-on-primary: var(--color-paper);
-  --font-heading: var(--font-display);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-
   position: relative;
   isolation: isolate;
   min-height: 100%;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  font-feature-settings: 'ss01', 'cv11';
 }
-
 .landing h1,
 .landing h2,
 .landing h3 {
   letter-spacing: -0.035em;
-  text-wrap: balance;
 }
 
-.landing ::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
-}
-
-/* Paper grain: one fixed layer, no pointer events, barely there. */
-.landing::before {
+/* Paper grain: one fixed layer, no pointer events, barely there. Off on dark full-screen views. */
+body:not(:has(.no-grain))::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -160,7 +141,7 @@
     }
   }
   .l-enter {
-    animation: l-enter 640ms var(--ease-out-quint) both;
+    animation: l-enter 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: var(--d, 0ms);
   }
 
@@ -172,8 +153,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 700ms var(--ease-out-quint),
-      transform 700ms var(--ease-out-quint);
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: var(--d, 0ms);
   }
 
@@ -191,7 +172,7 @@
     }
   }
   .l-pop {
-    animation: l-pop 380ms var(--ease-out-quint) both;
+    animation: l-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes l-pulse {

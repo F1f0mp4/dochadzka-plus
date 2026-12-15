@@ -29,6 +29,10 @@ describe('contrast', () => {
     expect(contrastRatio(colors.text, colors.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.onNight, colors.night)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.onAmber, colors.amber)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.onLime, colors.lime)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.textSecondary, colors.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.onPrimary, colors.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.success, colors.successSoft)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.danger, colors.dangerSoft)).toBeGreaterThanOrEqual(4.5);
   });

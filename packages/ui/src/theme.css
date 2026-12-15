@@ -3,25 +3,31 @@
  * Usage in an app stylesheet:  @import "tailwindcss"; @import "@dochadzka/ui/theme.css";
  */
 @theme {
-  --color-bg: #f6f7fb;
-  --color-surface: #ffffff;
-  --color-border: #eceef3;
-  --color-input-border: #d5d9e3;
-  --color-track: #e4e7f0;
+  --color-bg: #f7f6f2;
+  --color-surface: #fdfcf9;
+  --color-border: #e4e3dd;
+  --color-input-border: #cfcec9;
+  --color-track: #e9e7e0;
 
-  --color-text: #12131a;
-  --color-text-secondary: #5b6070;
+  --color-text: #111216;
+  --color-text-secondary: #56575e;
 
-  --color-primary: #4f46e5;
-  --color-primary-hover: #3730a3;
-  --color-primary-soft: #eef0ff;
-  --color-on-primary: #ffffff;
+  --color-primary: #111216;
+  --color-primary-hover: #000000;
+  --color-primary-soft: #efede6;
+  --color-on-primary: #f7f6f2;
 
-  --color-night: #1e1b4b;
-  --color-on-night: #c7d2fe;
+  --color-night: #111216;
+  --color-night-raised: #1d1e24;
+  --color-on-night: #c9c8c1;
+
+  --color-lime: #d4ff3a;
+  --color-lime-deep: #b8e61a;
+  --color-on-lime: #111216;
+  --color-signal: #ff5a1f;
 
   --color-amber: #fbbf24;
-  --color-on-amber: #1e1b4b;
+  --color-on-amber: #111216;
   --color-amber-soft: #fff4db;
   --color-on-amber-soft: #8a4b00;
 
@@ -37,10 +43,10 @@
   --color-answer-c: #0d9488;
   --color-answer-d: #9333ea;
 
-  --radius-button: 12px;
+  --radius-button: 14px;
   --radius-button-lg: 16px;
-  --radius-card: 16px;
-  --radius-card-lg: 20px;
+  --radius-card: 18px;
+  --radius-card-lg: 22px;
 
   --spacing: 4px;
 }

@@ -56,7 +56,7 @@ export function SettingsForm({
 
   return (
     <section aria-labelledby="settings-title" className={card}>
-      <h2 id="settings-title" className="text-lg font-semibold">
+      <h2 id="settings-title" className="font-display text-xl font-semibold">
         {t('title')}
       </h2>
       <form action={onSubmit} className="mt-4 space-y-4" onChange={() => setNotice(null)}>

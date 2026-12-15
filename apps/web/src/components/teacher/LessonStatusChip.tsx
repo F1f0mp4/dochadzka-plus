@@ -4,8 +4,8 @@ import { chip } from '@/components/ui';
 
 const CLS = {
   not_ready: chip.neutral,
-  ready: chip.primary,
-  live: chip.warning,
+  ready: chip.lime,
+  live: chip.ink,
   quiz_done: chip.success,
 } as const;
 const KEY = { not_ready: 'notReady', ready: 'ready', live: 'live', quiz_done: 'quizDone' } as const;

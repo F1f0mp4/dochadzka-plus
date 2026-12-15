@@ -25,6 +25,7 @@ import { HeroDemo } from '@/components/marketing/HeroDemo';
 import { LandingLocaleToggle } from '@/components/marketing/LandingLocaleToggle';
 import { ProblemBento } from '@/components/marketing/ProblemBento';
 import { Reveal } from '@/components/marketing/Reveal';
+import { Wordmark } from '@/components/brand';
 import { PilotForm } from './PilotForm';
 
 const STEPS = [
@@ -106,20 +107,6 @@ function SectionHead({
         </p>
       )}
     </Reveal>
-  );
-}
-
-function Wordmark({ brand }: { brand: string }) {
-  const plus = brand.endsWith('+');
-  return (
-    <span className="font-display text-xl font-bold tracking-[-0.04em]">
-      {plus ? brand.slice(0, -1) : brand}
-      {plus && (
-        <span className="ml-0.5 inline-flex size-[1.05em] translate-y-[-0.08em] items-center justify-center rounded-[5px] bg-lime align-middle text-[0.8em] leading-none text-ink">
-          +
-        </span>
-      )}
-    </span>
   );
 }
 
