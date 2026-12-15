@@ -60,7 +60,8 @@ export const sk = {
     teacherOnly: 'Táto aplikácia je určená pre vyučujúcich.',
     studentOnly: 'Táto aplikácia je určená pre študentov.',
     demo: 'Vyskúšať ako študent (demo)',
-    demoHint: 'Zdieľaný ukážkový účet so skupinou 1AI. Nezadávaj doň osobné údaje.',
+    demoHint:
+      'Zdieľaný ukážkový účet v oddelenej demo triede. Údaje sa každú noc obnovia. Nezadávaj doň osobné údaje.',
     demoFailed: 'Ukážkové prihlásenie sa nepodarilo. Skús to znova.',
     or: 'alebo',
   },
@@ -518,6 +519,23 @@ export const sk = {
       faq: 'Otázky',
       signIn: 'Prihlásiť sa',
       menu: 'Menu',
+    },
+    demo: {
+      eyebrow: 'Živé demo · bez registrácie',
+      title: 'Vyskúšaj si to hneď',
+      hint: 'Jedným klikom v oddelenej demo triede. Všetko sa každú noc obnoví.',
+      loading: 'Prihlasujem…',
+      failed: 'Ukážkové prihlásenie sa nepodarilo. Skús to znova.',
+      teacher: {
+        label: 'Som učiteľ',
+        body: 'Skontroluj otázky, spusti kvíz a pozri si top 3.',
+        cta: 'Otvoriť ako učiteľ',
+      },
+      student: {
+        label: 'Som študent',
+        body: 'Zapoj sa do kvízu, zbieraj body a drž si sériu.',
+        cta: 'Otvoriť ako študent',
+      },
     },
     hero: {
       eyebrow: 'Dochádzka cez krátky kvíz na konci hodiny',

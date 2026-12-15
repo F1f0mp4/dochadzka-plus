@@ -58,7 +58,8 @@ export const en: Messages = {
     teacherOnly: 'This app is for teachers.',
     studentOnly: 'This app is for students.',
     demo: 'Try as a student (demo)',
-    demoHint: 'A shared sample account in group 1AI. Do not enter personal details.',
+    demoHint:
+      'A shared sample account in a separate demo class, reset every night. Do not enter personal details.',
     demoFailed: 'Demo sign-in failed. Please try again.',
     or: 'or',
   },
@@ -518,6 +519,23 @@ export const en: Messages = {
       faq: 'FAQ',
       signIn: 'Sign in',
       menu: 'Menu',
+    },
+    demo: {
+      eyebrow: 'Live demo · no sign-up',
+      title: 'Try it now',
+      hint: 'One click, in a separate demo class. Everything is reset every night.',
+      loading: 'Signing in…',
+      failed: 'The demo sign-in failed. Please try again.',
+      teacher: {
+        label: "I'm a teacher",
+        body: 'Review the questions, start a quiz and see the top 3.',
+        cta: 'Open as teacher',
+      },
+      student: {
+        label: "I'm a student",
+        body: 'Join a quiz, earn points and keep your streak.',
+        cta: 'Open as student',
+      },
     },
     hero: {
       eyebrow: 'Attendance through a short quiz at the end of class',
