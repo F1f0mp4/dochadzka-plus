@@ -6,25 +6,34 @@
  */
 
 export const colors = {
-  bg: '#F6F7FB',
-  surface: '#FFFFFF',
-  border: '#ECEEF3',
-  inputBorder: '#D5D9E3',
-  track: '#E4E7F0',
+  // Warm paper and deep ink: the editorial look of the landing page, used everywhere.
+  bg: '#F7F6F2',
+  surface: '#FDFCF9',
+  border: '#E4E3DD',
+  inputBorder: '#CFCEC9',
+  track: '#E9E7E0',
 
-  text: '#12131A',
-  textSecondary: '#5B6070',
+  text: '#111216',
+  textSecondary: '#56575E',
 
-  primary: '#4F46E5',
-  primaryHover: '#3730A3',
-  primarySoft: '#EEF0FF',
-  onPrimary: '#FFFFFF',
+  primary: '#111216',
+  primaryHover: '#000000',
+  primarySoft: '#EFEDE6',
+  onPrimary: '#F7F6F2',
 
-  night: '#1E1B4B',
-  onNight: '#C7D2FE',
+  // Dark surfaces (projector, quiz screen, ink panels).
+  night: '#111216',
+  nightRaised: '#1D1E24',
+  onNight: '#C9C8C1',
+
+  // The one accent: acid lime. Always with ink text on top.
+  lime: '#D4FF3A',
+  limeDeep: '#B8E61A',
+  onLime: '#111216',
+  signal: '#FF5A1F',
 
   amber: '#FBBF24',
-  onAmber: '#1E1B4B',
+  onAmber: '#111216',
   amberSoft: '#FFF4DB',
   onAmberSoft: '#8A4B00',
 
@@ -71,8 +80,9 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 export const fonts = {
-  body: 'Inter',
-  heading: 'Space Grotesk',
+  body: 'Geist',
+  heading: 'Bricolage Grotesque',
+  mono: 'Geist Mono',
 } as const;
 
 /** 4 px base grid. `space(4)` = 16. */
@@ -85,10 +95,10 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  button: 12,
+  button: 14,
   buttonLg: 16,
-  card: 16,
-  cardLg: 20,
+  card: 18,
+  cardLg: 22,
   pill: 999,
 } as const;
 

@@ -164,7 +164,7 @@ Bottom tabs: **Domov · Kvíz · Dochádzka · Profil**. Phone-first (390×844 r
 - **S1 Prihlásenie** — university email; first login asks for ISIC number (optional) and nickname; notification permission ("Dáme ti vedieť, keď začne kvíz").
 - **S2 Domov** — greeting + streak badge; full-width banner **"Kvíz práve beží – pripoj sa"** when a session is live for the student's current lesson; **Ďalšia hodina** card (subject, type, teacher, time, room, countdown "o 25 min"); **Dnes ešte** list with per-subject attendance %; semester attendance ring with points.
 - **S3 Pripojenie** — scan QR or type code; auto-suggest the live session from the timetable; waiting room.
-- **S4 Otázka** — dark indigo screen: "Otázka 3 / 8", countdown bar, question card, 4 large colored answer buttons (A orange, B blue, C teal, D purple), *Potvrdiť odpoveď*, note "Správne odpovede uvidíš po skončení kvízu".
+- **S4 Otázka** — dark ink screen: "Otázka 3 / 8", countdown bar, question card, 4 large colored answer buttons (A orange, B blue, C teal, D purple), *Potvrdiť odpoveď*, note "Správne odpovede uvidíš po skončení kvízu".
 - **S5 Výsledok** — score ring (75 %, 6/8 správne), green **Dochádzka zapísaná** or red **Dochádzka nezapísaná** with "Ak je to chyba, kontaktuj vyučujúceho", rank / points / streak tiles, podium banner if top 3, answer review list, *Späť domov*.
 - **S6 Dochádzka** — per-subject progress bars with a marker at the minimum (80 %), orange warning when below ("Pod minimom 80 % – príď na ďalšie 2 cvičenia"), recent lessons list with quiz score and status chip; calendar toggle.
 - **S7 Rozvrh** — week view of all lessons.
@@ -189,18 +189,21 @@ No fake testimonials, logos or statistics. Use placeholders like `[CITÁT Z PILO
 
 ---
 
-## 7. Design system (from the hi-fi mockups)
+## 7. Design system (editorial look of the landing page, used on every surface)
 
-- **Fonts:** Inter (body/UI), Space Grotesk (headings, big numbers). Google Fonts.
+Decided 2026-12-15: the landing page's look replaces the original indigo mockups everywhere (teacher app, projector, student app). Tokens live in `packages/ui` (`index.ts` + `theme.css`, kept in sync by a test).
+- **Fonts:** Bricolage Grotesque (headings, big numbers), Geist (body/UI), Geist Mono (labels, codes, times, small numbers). Google Fonts on web, `@expo-google-fonts/*` on mobile.
 - **Colors:**
-  - Background `#F6F7FB`, surface `#FFFFFF`, border `#ECEEF3`, input border `#D5D9E3`
-  - Text `#12131A`, secondary text `#5B6070`
-  - Primary indigo `#4F46E5` (hover `#3730A3`), soft `#EEF0FF`
-  - Quiz / projector dark background `#1E1B4B`, light-on-dark `#C7D2FE`
-  - Game accent amber `#FBBF24` (text on amber: `#1E1B4B`), soft `#FFF4DB` with text `#8A4B00`
+  - Paper background `#F7F6F2`, surface `#FDFCF9`, deep paper `#EFEDE6`; hairlines are ink at 10 % / 18 % (solid `#E4E3DD` / `#CFCEC9`)
+  - Ink text `#111216`, secondary `#56575E`
+  - Primary = ink (`#111216`, hover `#000`), text on ink = paper
+  - Dark surfaces (projector, quiz screen, sidebar, tab bar): ink `#111216`, light-on-dark `#C9C8C1`
+  - One accent: acid lime `#D4FF3A` (deep `#B8E61A`), always with ink text; signal orange `#FF5A1F` for urgency (timer ≤ 5 s, under minimum)
+  - Amber `#FBBF24` / soft `#FFF4DB` with `#8A4B00` only for warnings and *Ospravedlnené*
   - Success `#15803D` on `#DCFCE7`; warning `#B45309` / `#F59E0B`; danger `#B42318` on `#FEE4E2`
   - Answer buttons: A `#F97316`, B `#2563EB`, C `#0D9488`, D `#9333EA`
-- **Radii:** cards 16–20 px, buttons 12–16 px, chips full pill.
+- **Shapes:** pill buttons and chips, cards 22 px with a hairline border, inputs 14 px.
+- **Patterns:** mono uppercase eyebrows with a short hairline above headings, big display numbers, ink "hero" panels, lime for at most one accent per screen, subtle paper grain and grid textures. Shared web primitives in `apps/web/src/components/ui.ts` and `brand.tsx`; mobile in `apps/mobile/src/components/ui.tsx` and `theme.ts`.
 - **Spacing:** 4 px base; screen padding 20 px (mobile), 32–40 px (web).
 - **Touch targets** ≥ 44 px; primary mobile buttons 56 px tall.
 - **Accessibility:** WCAG AA contrast, real buttons/links/labels, icons via an icon library (e.g. lucide), no emoji in UI.
