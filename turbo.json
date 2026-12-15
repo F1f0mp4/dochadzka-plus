@@ -8,6 +8,12 @@
       "env": ["NEXT_PUBLIC_*", "SUPABASE_*", "ANTHROPIC_*"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
+    "@dochadzka/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/**", "!$TURBO_ROOT$/apps/mobile/node_modules/**"],
+      "env": ["NEXT_PUBLIC_*", "SUPABASE_*", "ANTHROPIC_*", "EXPO_PUBLIC_*", "DEMO_LOGIN"],
+      "outputs": [".next/**", "!.next/cache/**", "public/student/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true
