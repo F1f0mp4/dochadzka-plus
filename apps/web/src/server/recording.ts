@@ -7,6 +7,7 @@ import {
 } from '@dochadzka/shared/schemas';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { providerEnv } from './demo';
 import { isLessonPath } from './materials';
 import { getSpeechToText, transcribeRecording, TranscriptionError } from './stt';
 
@@ -45,7 +46,7 @@ async function transcribeStored(storagePath: string, mimeType: string, offsetSec
   const { data: blob, error } = await supabase.storage.from(AUDIO_BUCKET).download(storagePath);
   if (error || !blob) throw new Error(`download failed: ${error?.message}`);
   if (blob.size > MAX_AUDIO_PART_BYTES) throw new TranscriptionError('part too large', 'too_large');
-  return transcribeRecording(getSpeechToText(), [
+  return transcribeRecording(getSpeechToText(await providerEnv()), [
     {
       data: new Uint8Array(await blob.arrayBuffer()),
       mimeType,
