@@ -43,3 +43,7 @@ echo "→ teacher waitlist"
 psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/waitlist.sql" 2>&1 \
   | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|check|request_teacher_access)? *$|^-+$|^ *\(.*rows?\)$'
 echo "Waitlist checks passed."
+echo "→ demo sandbox"
+psql -X -q -t -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/demo.sql" 2>&1 \
+  | sed -E 's/^psql:.*NOTICE:  /  /' | grep -vE '^\s*$|^ *(act_as|check|set_config|reset_demo_sandbox)? *$|^-+$|^ *\(.*rows?\)$|^ *\{.*\} *$'
+echo "Demo sandbox checks passed."

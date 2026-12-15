@@ -7,6 +7,7 @@ import {
 } from '@dochadzka/shared/schemas';
 import { createClient } from '@/lib/supabase/server';
 import { GenerationError, getQuestionGenerator, type GenerationInput } from './ai';
+import { providerEnv } from './demo';
 import { getLessonDetail, type LessonDetail } from './lessons';
 
 export type ReviewQuestion = QuestionDraft & {
@@ -159,7 +160,7 @@ export async function generateForLesson(
   };
 
   try {
-    const result = await getQuestionGenerator().generate(input);
+    const result = await getQuestionGenerator(await providerEnv()).generate(input);
     await logUsage(lessonId, result.usage, 'generate');
     const replaced = existing.filter((q) => !q.approved && q.source !== 'manual').map((q) => q.id);
     if (replaced.length > 0) {
@@ -188,7 +189,7 @@ export async function regenerateQuestion(
   if (!target) return { ok: false, error: 'not_found' };
 
   try {
-    const result = await getQuestionGenerator().generate({
+    const result = await getQuestionGenerator(await providerEnv()).generate({
       lessonTitle: lesson.title,
       subjectName: lesson.subject?.name ?? '',
       slides: lesson.slides?.slides ?? [],

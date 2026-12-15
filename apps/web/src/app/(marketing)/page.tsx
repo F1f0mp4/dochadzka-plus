@@ -21,11 +21,13 @@ import {
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';
+import { DemoAccounts } from '@/components/marketing/DemoAccounts';
 import { HeroDemo } from '@/components/marketing/HeroDemo';
 import { LandingLocaleToggle } from '@/components/marketing/LandingLocaleToggle';
 import { ProblemBento } from '@/components/marketing/ProblemBento';
 import { Reveal } from '@/components/marketing/Reveal';
 import { Wordmark } from '@/components/brand';
+import { demoEnabled } from '@/server/demo';
 import { PilotForm } from './PilotForm';
 
 const STEPS = [
@@ -243,31 +245,40 @@ export default async function HomePage() {
                 ))}
               </ul>
 
-              {/* Student app (installable web app) */}
-              <div
-                className="l-enter mt-10 flex max-w-md items-start gap-3 border-t border-hairline pt-5"
-                style={enter(360)}
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-hairline-strong bg-surface">
-                  <Smartphone aria-hidden className="size-5" />
-                </span>
-                <div>
-                  {/* The Expo web export served from public/student; not a Next route, so a plain link. */}
-                  <a
-                    href="/student"
-                    className="group inline-flex min-h-6 items-center gap-1 font-medium underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-ink"
-                  >
-                    {t('hero.studentApp')}
-                    <ArrowUpRight
-                      aria-hidden
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </a>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                    {t('hero.studentAppHint')}
-                  </p>
+              {/* Sandboxed demo accounts, or a link to the student app when demos are off */}
+              {demoEnabled() ? (
+                <div
+                  className="l-enter mt-10 max-w-xl border-t border-hairline pt-5"
+                  style={enter(360)}
+                >
+                  <DemoAccounts />
                 </div>
-              </div>
+              ) : (
+                <div
+                  className="l-enter mt-10 flex max-w-md items-start gap-3 border-t border-hairline pt-5"
+                  style={enter(360)}
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-hairline-strong bg-surface">
+                    <Smartphone aria-hidden className="size-5" />
+                  </span>
+                  <div>
+                    {/* The Expo web export served from public/student; not a Next route, so a plain link. */}
+                    <a
+                      href="/student"
+                      className="group inline-flex min-h-6 items-center gap-1 font-medium underline decoration-hairline-strong underline-offset-4 transition-colors hover:decoration-ink"
+                    >
+                      {t('hero.studentApp')}
+                      <ArrowUpRight
+                        aria-hidden
+                        className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                      {t('hero.studentAppHint')}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="l-enter" style={enter(220)}>
